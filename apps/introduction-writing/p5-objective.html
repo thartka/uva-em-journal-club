@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Objective - Writing an Introduction</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>5: The Objective</h1>
+            <a href="../../writing-a-manuscript.html" class="back-link">&larr; Back to Menu</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+        </div>
+
+        <div class="exercise-container">
+            <div class="teaching-box">
+                <p><strong>The introduction ends on the objective.</strong> A sentence or two that names the population, the intervention or exposure, and the primary outcome. If the study tests a hypothesis, state it next. The objective has to match the primary outcome in the Methods, because that is what the study is powered and analyzed to answer.</p>
+            </div>
+
+            <h2 class="section-title">Which objectives fit?</h2>
+            <div class="outcome-card"><strong>Methods:</strong> <span id="outcome-text"></span></div>
+            <div class="info-box">
+                <p>Which of these objectives are reasonable for this trial? <strong>Pick all that are correct</strong>, then check.</p>
+            </div>
+            <div id="objective-cards"></div>
+
+            <div class="warning-box pitfalls">
+                <p><strong>Common mistakes</strong></p>
+                <ul>
+                    <li>Results or conclusions in the introduction. The reader should finish it knowing the question, not the answer.</li>
+                    <li>An objective that does not match the primary outcome in the Methods.</li>
+                    <li>A hypothesis written after the results were known.</li>
+                </ul>
+            </div>
+
+            <div class="buttons">
+                <button onclick="window.location.href='p4-gap.html'" class="btn btn-secondary">Previous</button>
+                <button onclick="window.location.href='p6-build.html'" class="btn btn-primary">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/intro-data.js"></script>
+    <script src="js/pick-cards.js"></script>
+    <script>
+        document.getElementById('outcome-text').textContent = IntroData.OBJECTIVE_CHOICE.outcome;
+        IntroCards.render({
+            host: document.getElementById('objective-cards'),
+            items: IntroData.OBJECTIVE_CHOICE.options,
+            isRight: o => Boolean(o.ok)
+        });
+    </script>
+</body>
+</html>

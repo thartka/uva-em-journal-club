@@ -160,6 +160,22 @@ body {
     max-width: 100%;
 }
 
+/* Several activities on one menu: each QR code sits directly above its own button */
+.menu-pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 30px 20px;
+}
+
+.menu-pair {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-pair .menu-qr {
+    margin-bottom: 12px;
+}
+
 .button-icon {
     font-size: 1.5rem;
 }

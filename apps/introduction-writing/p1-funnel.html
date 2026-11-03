@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Funnel - Writing an Introduction</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>1: The Funnel</h1>
+            <a href="../../writing-a-manuscript.html" class="back-link">&larr; Back to Menu</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+        </div>
+
+        <div class="exercise-container">
+            <div class="teaching-box">
+                <p><strong>An introduction is a funnel.</strong> It starts with the broad clinical problem and narrows, paragraph by paragraph, to the one question this study answers.</p>
+            </div>
+
+            <!-- One straight-sided cone cut into three bands, then a spout. Each band's shading
+                 gradient runs across that band only, so every level reads as part of a cone. -->
+            <svg class="funnel" viewBox="0 0 600 470" role="img"
+                 aria-label="A funnel with four levels, widest first: Problem, What is known, The gap, and Objective as the spout">
+                <defs>
+                    <linearGradient id="shade" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+                        <stop offset="0.3" stop-color="#fff" stop-opacity="0.14"/>
+                        <stop offset="0.55" stop-color="#fff" stop-opacity="0"/>
+                        <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+                    </linearGradient>
+                </defs>
+
+                <g class="funnel-bands">
+                    <path class="part-problem" d="M15 30 L585 30 L515 120 L85 120 Z"/>
+                    <path class="part-known" d="M85 120 L515 120 L445 210 L155 210 Z"/>
+                    <path class="part-gap" d="M155 210 L445 210 L375 300 L225 300 Z"/>
+                    <path class="part-objective" d="M225 300 L375 300 L348 440 L252 440 Z"/>
+                </g>
+                <g class="funnel-shade" fill="url(#shade)">
+                    <path d="M15 30 L585 30 L515 120 L85 120 Z"/>
+                    <path d="M85 120 L515 120 L445 210 L155 210 Z"/>
+                    <path d="M155 210 L445 210 L375 300 L225 300 Z"/>
+                    <path d="M225 300 L375 300 L348 440 L252 440 Z"/>
+                </g>
+
+                <!-- The open mouth at the top and the end of the spout -->
+                <ellipse class="funnel-mouth" cx="300" cy="30" rx="285" ry="17"/>
+                <ellipse class="funnel-mouth-inner" cx="300" cy="31" rx="266" ry="11"/>
+                <ellipse class="funnel-tip" cx="300" cy="440" rx="48" ry="6"/>
+
+                <g class="funnel-text">
+                    <text x="300" y="86">Problem</text>
+                    <text x="300" y="167">What is known</text>
+                    <text x="300" y="257">The gap</text>
+                    <text class="small" x="300" y="372">Objective</text>
+                </g>
+            </svg>
+
+            <ol class="funnel-key">
+                <li class="part-problem">
+                    <span class="key-num">1</span>
+                    <span><strong>Problem.</strong> Why this condition matters: how common it is and how badly patients do.</span>
+                </li>
+                <li class="part-known">
+                    <span class="key-num">2</span>
+                    <span><strong>What is known.</strong> Current practice and key evidence, only what the reader needs to reach the gap.</span>
+                </li>
+                <li class="part-gap">
+                    <span class="key-num">3</span>
+                    <span><strong>The gap.</strong> Exactly what is not known, and why that matters now.</span>
+                </li>
+                <li class="part-objective">
+                    <span class="key-num">4</span>
+                    <span><strong>Objective.</strong> What this study set out to do, stated last.</span>
+                </li>
+            </ol>
+
+            <div class="teaching-box">
+                <p><strong>Three rules</strong></p>
+                <ul class="rule-list">
+                    <li><strong>Keep it short.</strong> Three to four paragraphs, about 10% to 15% of the paper.</li>
+                    <li><strong>One job per paragraph.</strong> Three paragraphs is fine if the known and the gap share one.</li>
+                    <li><strong>End on the objective.</strong> It is the last thing the reader sees before the Methods.</li>
+                </ul>
+            </div>
+
+            <div class="buttons">
+                <button onclick="window.location.href='../../writing-a-manuscript.html'" class="btn btn-secondary">Previous</button>
+                <button onclick="window.location.href='p2-problem.html'" class="btn btn-primary">Next</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

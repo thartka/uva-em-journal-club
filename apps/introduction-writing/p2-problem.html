@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Problem - Writing an Introduction</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>2: The Problem</h1>
+            <a href="../../writing-a-manuscript.html" class="back-link">&larr; Back to Menu</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot done"></span>
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+        </div>
+
+        <div class="exercise-container">
+            <div class="teaching-box">
+                <p><strong>Paragraph 1 states the problem.</strong> Show the reader, in numbers, that the condition is common, serious, or both, in the population you studied. The first sentence should already be about your topic.</p>
+            </div>
+
+            <h2 class="section-title">Which opening is strongest?</h2>
+            <div class="info-box">
+                <p>A randomized trial tested <strong>sodium bicarbonate given during in-hospital cardiac arrest</strong>. Tap the best first sentence for its introduction.</p>
+            </div>
+            <div id="openers"></div>
+
+            <div class="warning-box pitfalls">
+                <p><strong>Common mistakes</strong></p>
+                <ul>
+                    <li>Opening with a definition the reader already knows.</li>
+                    <li>Calling the problem &ldquo;important&rdquo; without showing it with numbers.</li>
+                    <li>Quoting statistics from a different population than the one you studied.</li>
+                </ul>
+            </div>
+
+            <div class="buttons">
+                <button onclick="window.location.href='p1-funnel.html'" class="btn btn-secondary">Previous</button>
+                <button onclick="window.location.href='p3-known.html'" class="btn btn-primary">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/intro-data.js"></script>
+    <script src="js/pick-question.js"></script>
+    <script>IntroPick.render(document.getElementById('openers'), IntroData.OPENERS);</script>
+</body>
+</html>

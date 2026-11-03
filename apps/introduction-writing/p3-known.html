@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Is Known - Writing an Introduction</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>3: What Is Known</h1>
+            <a href="../../writing-a-manuscript.html" class="back-link">&larr; Back to Menu</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+        </div>
+
+        <div class="exercise-container">
+            <div class="info-box">
+                <p>Paragraph 2 summarizes what is known, taking the shortest path to the gap. For the sodium bicarbonate trial, all five facts below are true. <strong>Pick the three</strong> that belong in its second paragraph, then check.</p>
+            </div>
+
+            <div id="known-cards"></div>
+
+            <div class="buttons">
+                <button onclick="window.location.href='p2-problem.html'" class="btn btn-secondary">Previous</button>
+                <button onclick="window.location.href='p4-gap.html'" class="btn btn-primary">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/intro-data.js"></script>
+    <script src="js/pick-cards.js"></script>
+    <script>
+        IntroCards.render({
+            host: document.getElementById('known-cards'),
+            items: IntroData.KNOWN_FACTS,
+            need: 3,
+            isRight: f => Boolean(f.keep)
+        });
+    </script>
+</body>
+</html>
