@@ -1,11 +1,12 @@
 /**
  * Page 6: build the hypotension timing introduction one sentence at a time.
- * Sentences are dealt from a random interleaving of the four paragraphs, but each paragraph's
- * sentences always arrive in their original order, so a correct pick appends to the end.
+ * Sentences are dealt in one fixed order (BUILD_ORDER) that mixes the four paragraphs, so every
+ * phone in the room sees the same sentence at the same time. Each paragraph's sentences still
+ * arrive in their original order, so a correct pick appends to the end.
  * Follows the abstract module's build page.
  */
 (() => {
-    const { PARTS, BUILD } = IntroData;
+    const { PARTS, BUILD, BUILD_ORDER } = IntroData;
     const labelOf = Object.fromEntries(PARTS.map(p => [p.id, p.label]));
     const TOTAL = PARTS.reduce((n, p) => n + BUILD[p.id].length, 0);
 
@@ -27,20 +28,9 @@
     const partBodies = {};
     const choiceBtns = {};
 
-    function shuffleDeck() {
+    function buildDeck() {
         const dealt = Object.fromEntries(PARTS.map(p => [p.id, 0]));
-        const out = [];
-        for (let k = 0; k < TOTAL; k++) {
-            // Pick a paragraph with probability proportional to how many sentences it has left.
-            const left = PARTS.map(p => BUILD[p.id].length - dealt[p.id]);
-            let r = Math.random() * left.reduce((a, b) => a + b, 0);
-            let i = 0;
-            while (r >= left[i]) { r -= left[i]; i++; }
-            const id = PARTS[i].id;
-            out.push({ part: id, ...BUILD[id][dealt[id]] });
-            dealt[id]++;
-        }
-        return out;
+        return BUILD_ORDER.map(id => ({ part: id, ...BUILD[id][dealt[id]++] }));
     }
 
     // Build the empty introduction and the four answer buttons once.
@@ -115,7 +105,7 @@
     }
 
     function start() {
-        deck = shuffleDeck();
+        deck = buildDeck();
         pos = 0;
         firstTry = 0;
         Object.values(partBodies).forEach(b => { b.textContent = ''; });

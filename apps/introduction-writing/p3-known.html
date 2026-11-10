@@ -43,7 +43,8 @@
             host: document.getElementById('known-cards'),
             items: IntroData.KNOWN_FACTS,
             need: 3,
-            isRight: f => Boolean(f.keep)
+            isRight: f => Boolean(f.order),
+            number: f => f.order
         });
     </script>
 </body>

@@ -7,6 +7,7 @@
  * GAP_TYPES        page 4: the kinds of gap, and one statement of each kind to sort
  * OBJECTIVE_CHOICE page 5: pick every reasonable objective for a stated primary outcome
  * BUILD            page 6: the hypotension timing introduction, rewritten as four paragraphs
+ * BUILD_ORDER      page 6: the fixed order its sentences are dealt in
  *
  * Pages 2, 3 and 5 draw on the BIHCA trial (sodium bicarbonate for in-hospital cardiac arrest,
  * JAMA 2026), paraphrased. Option lists are shown in the order written here, never shuffled, so
@@ -43,28 +44,28 @@ const IntroData = (() => {
         }
     ];
 
-    // Page 3. `keep` marks the three facts that belong in the paragraph.
+    // Page 3. `order` marks the three facts that belong, numbered in the order they would print.
     const KNOWN_FACTS = [
         {
+            order: 1,
             text: 'Sodium bicarbonate has been part of resuscitation practice for decades.',
-            why: 'A detour. History is interesting, but it does not move the reader toward what is unknown.'
+            why: 'Current practice. It tells the reader bicarbonate is already in use, which is why the missing evidence matters.'
         },
         {
-            keep: true,
+            order: 2,
             text: 'There is little direct evidence for treating in-hospital arrest; most of what we do is borrowed from out-of-hospital research.',
             why: 'The state of the evidence. The gap will build on it.'
         },
         {
-            keep: true,
             text: 'The only drugs routinely recommended, epinephrine and amiodarone or lidocaine, were tested in out-of-hospital trials.',
-            why: 'Current practice, and where it came from.'
+            why: 'A detour. It lists drugs other than bicarbonate; the point about borrowed evidence is already made without it.'
         },
         {
             text: 'Epinephrine raises coronary perfusion pressure through alpha-adrenergic vasoconstriction.',
             why: 'A detour. It explains a different drug and does not lead toward bicarbonate.'
         },
         {
-            keep: true,
+            order: 3,
             text: 'Guidelines treat the two settings alike, yet they differ: in the hospital, drugs are given sooner, which could make them more effective.',
             why: 'Why the borrowed evidence may not fit. It leans straight into the gap.'
         }
@@ -183,5 +184,12 @@ const IntroData = (() => {
         ]
     };
 
-    return { PARTS, OPENERS, KNOWN_FACTS, GAP_TYPES, GAP_STATEMENTS, OBJECTIVE_CHOICE, BUILD };
+    // Page 6. The order the sentences are dealt in: the same every time, so a whole room works
+    // through them together. Each entry takes that paragraph's next sentence.
+    const BUILD_ORDER = [
+        'known', 'problem', 'objective', 'gap', 'known',
+        'problem', 'objective', 'known', 'gap', 'objective'
+    ];
+
+    return { PARTS, OPENERS, KNOWN_FACTS, GAP_TYPES, GAP_STATEMENTS, OBJECTIVE_CHOICE, BUILD, BUILD_ORDER };
 })();

@@ -536,7 +536,29 @@ a.btn {
     box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.18);
 }
 
+.fact-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
 .fact-text { line-height: 1.5; }
+
+/* After checking, each right card shows its place in the finished paragraph. */
+.fact-num {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #232D4B;
+    color: white;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fact-num.hidden { display: none; }
 
 .fact-card .pick-toggle { align-self: flex-start; }
 
@@ -550,14 +572,9 @@ a.btn {
 .graded-wrong .fact-why { color: #8e1c1c; }
 
 /* ---- Page 4: gap types ---- */
-.gap-type-list {
-    list-style: none;
-    display: grid;
-    gap: 6px;
-    margin-top: 8px;
-}
+.gap-type-list { margin-top: 8px; }
 
-.gap-type-list li { line-height: 1.45; }
+.gap-type-list li { line-height: 1.45; margin-bottom: 6px; }
 
 .gap-cards {
     display: flex;

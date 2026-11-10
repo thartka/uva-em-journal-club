@@ -2,11 +2,12 @@
  * Pick-the-right-cards exercise used on pages 3 and 5.
  * With `need`, readers tap exactly that many cards; without it, they pick all that apply.
  * Then they check, and every card is graded green or red and explained.
- * `isRight(item)` says which cards should have been picked.
+ * `isRight(item)` says which cards should have been picked. `number(item)`, if given, returns
+ * the place a right card takes in the finished paragraph, shown as a badge after checking.
  */
 const IntroCards = (() => {
 
-    function render({ host, items, need, isRight }) {
+    function render({ host, items, need, isRight, number }) {
         const grid = document.createElement('div');
         grid.className = 'fact-grid';
 
@@ -31,9 +32,14 @@ const IntroCards = (() => {
             const card = document.createElement('div');
             card.className = 'fact-card';
 
+            const head = document.createElement('div');
+            head.className = 'fact-head';
+            const num = document.createElement('span');
+            num.className = 'fact-num hidden';
             const text = document.createElement('p');
             text.className = 'fact-text';
             text.textContent = item.text;
+            head.append(num, text);
 
             const toggle = document.createElement('button');
             toggle.type = 'button';
@@ -51,9 +57,9 @@ const IntroCards = (() => {
             const why = document.createElement('p');
             why.className = 'fact-why hidden';
 
-            card.append(text, toggle, why);
+            card.append(head, toggle, why);
             grid.appendChild(card);
-            return { item, card, toggle, why };
+            return { item, card, toggle, why, num };
         });
 
         function picked() {
@@ -68,8 +74,12 @@ const IntroCards = (() => {
 
         checkBtn.addEventListener('click', () => {
             let right = 0;
-            cards.forEach(({ item, card, toggle, why }) => {
+            cards.forEach(({ item, card, toggle, why, num }) => {
                 const shouldPick = isRight(item);
+                if (shouldPick && number) {
+                    num.textContent = number(item);
+                    num.classList.remove('hidden');
+                }
                 const correct = (toggle.getAttribute('aria-pressed') === 'true') === shouldPick;
                 if (correct) right++;
                 card.classList.add(correct ? 'graded-right' : 'graded-wrong');
@@ -83,7 +93,8 @@ const IntroCards = (() => {
         });
 
         resetBtn.addEventListener('click', () => {
-            cards.forEach(({ card, toggle, why }) => {
+            cards.forEach(({ card, toggle, why, num }) => {
+                num.classList.add('hidden');
                 card.classList.remove('picked', 'graded-right', 'graded-wrong');
                 toggle.disabled = false;
                 toggle.setAttribute('aria-pressed', 'false');
