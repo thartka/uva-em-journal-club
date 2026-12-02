@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randomize - Confounding, Mediation and Colliders</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>4: Randomize</h1>
+            <a href="../../didactics.html" class="back-link">&larr; Back to Didactics</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+        </div>
+
+        <div class="info-box">
+            <p>Back to the coffee question, with <strong>2,000 simulated adults</strong>. Again, <strong>coffee has no real effect</strong>.</p>
+            <p>SES is <strong>measured</strong>. Undiagnosed illness is <strong>not</strong>: people who feel unwell often quit coffee (the &ldquo;sick quitter&rdquo; effect), and they die sooner.</p>
+        </div>
+
+        <div id="dag" class="dag-card"></div>
+
+        <div id="toggle"></div>
+
+        <table class="balance-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Coffee</th>
+                    <th>No coffee</th>
+                    <th>Difference</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Patients</td>
+                    <td class="num" id="n-coffee"></td>
+                    <td class="num" id="n-none"></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>High SES <span class="tag tag-measured">measured</span></td>
+                    <td class="num" id="ses-coffee"></td>
+                    <td class="num" id="ses-none"></td>
+                    <td class="num" id="ses-diff"></td>
+                </tr>
+                <tr>
+                    <td>Undiagnosed illness <span class="tag tag-unmeasured">unmeasured</span></td>
+                    <td class="num" id="ill-coffee"></td>
+                    <td class="num" id="ill-none"></td>
+                    <td class="num" id="ill-diff"></td>
+                </tr>
+                <tr>
+                    <td>Died within 10 years <span class="tag tag-outcome">outcome</span></td>
+                    <td class="num" id="die-coffee"></td>
+                    <td class="num" id="die-none"></td>
+                    <td class="num" id="die-diff"></td>
+                </tr>
+                <tr id="adj-row">
+                    <td>Died, adjusted for SES</td>
+                    <td class="num" id="adj-coffee"></td>
+                    <td class="num" id="adj-none"></td>
+                    <td class="num" id="adj-diff"></td>
+                </tr>
+            </tbody>
+        </table>
+        <p id="trial-label" class="trial-label hidden"></p>
+
+        <div class="buttons">
+            <button id="reveal-btn" class="btn btn-secondary" type="button">Reveal the unmeasured confounder</button>
+            <button id="again-btn" class="btn btn-primary hidden" type="button">Randomize again</button>
+        </div>
+
+        <div id="explain" class="teaching-box" style="margin-top: 18px;"></div>
+
+        <div class="buttons">
+            <button onclick="window.location.href='p3-mediators.html'" class="btn btn-secondary">Previous</button>
+            <button onclick="window.location.href='p5-colliders.html'" class="btn btn-primary">Next</button>
+        </div>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/dag.js"></script>
+    <script src="js/cohort.js"></script>
+    <script>
+        const people = Cohort.build(Common.rng);
+        let mode = 'obs';
+        let trial = 1;
+        let revealed = false;
+
+        const $ = id => document.getElementById(id);
+
+        function setPair(prefix, a, b, hide) {
+            $(`${prefix}-coffee`).innerHTML = hide ? '<span class="mystery">?</span>' : Common.pct(a);
+            $(`${prefix}-none`).innerHTML = hide ? '<span class="mystery">?</span>' : Common.pct(b);
+            const diffEl = $(`${prefix}-diff`);
+            if (!diffEl) return;
+            if (hide) {
+                diffEl.innerHTML = '<span class="mystery">?</span>';
+                diffEl.className = 'num';
+                return;
+            }
+            const d = (a - b) * 100;
+            diffEl.textContent = `${d > 0 ? '+' : ''}${d.toFixed(1)} pts`;
+            diffEl.className = `num ${Math.abs(d) >= 5 ? 'diff-big' : 'diff-small'}`;
+        }
+
+        function draw() {
+            const rct = mode === 'rct';
+            const stats = Cohort.summarize(people, Cohort.assign(people, Common.rng, rct ? trial : 0));
+            const c = stats.coffee;
+            const n = stats.none;
+
+            Dag.render($('dag'), {
+                label: rct
+                    ? 'Randomization cuts the arrow from the confounders into coffee'
+                    : 'SES and undiagnosed illness point to coffee and to death',
+                nodes: Dag.triangle(
+                    { label: 'Confounders', sub: 'SES, undiagnosed illness', w: 190, h: 50 },
+                    { label: rct ? 'Coffee (coin flip)' : 'Coffee', w: rct ? 150 : 138 },
+                    { label: 'Death' }
+                ),
+                edges: [
+                    { from: 'top', to: 'exposure', cls: rct ? 'faded' : '', cross: rct },
+                    { from: 'top', to: 'outcome' },
+                    { from: 'exposure', to: 'outcome', label: '?' }
+                ]
+            });
+
+            $('n-coffee').textContent = Common.fmt(c.n);
+            $('n-none').textContent = Common.fmt(n.n);
+            setPair('ses', c.highSes, n.highSes);
+            setPair('ill', c.ill, n.ill, !revealed);
+            setPair('die', c.dies, n.dies);
+            setPair('adj', c.diesAdjusted, n.diesAdjusted);
+
+            $('adj-row').classList.toggle('hidden', rct);
+            $('again-btn').classList.toggle('hidden', !rct);
+            $('trial-label').classList.toggle('hidden', !rct);
+            $('trial-label').textContent = `Trial ${trial}: each patient assigned by coin flip`;
+            $('reveal-btn').classList.toggle('hidden', revealed);
+
+            const explain = $('explain');
+            if (!rct) {
+                explain.innerHTML = revealed
+                    ? '<p>There it is: undiagnosed illness is far more common among non-drinkers, because sick people quit coffee. Adjusting for SES could never fix this, because nobody measured illness. <strong>Residual confounding</strong> keeps coffee looking protective.</p>'
+                    : '<p>Coffee drinkers die much less often. Adjusting for SES, the confounder we measured, barely changes that. Is the leftover difference real, or is something we did not measure still at work?</p>';
+            } else {
+                explain.innerHTML = revealed
+                    ? '<p>A coin flip cannot know who is sick, so undiagnosed illness ends up <strong>balanced too</strong>, and the mortality gap disappears. Randomization handles confounders nobody measured, or even thought of. Small differences between arms are just chance; press <strong>Randomize again</strong> to see them move.</p>'
+                    : '<p>Now a coin flip decides who drinks coffee. SES is balanced between the arms, and coffee no longer looks protective. What about the confounder nobody measured?</p>';
+            }
+        }
+
+        $('reveal-btn').addEventListener('click', () => { revealed = true; draw(); });
+        $('again-btn').addEventListener('click', () => { trial += 1; draw(); });
+
+        Common.segmented($('toggle'), [
+            { value: 'obs', label: 'Observational study' },
+            { value: 'rct', label: 'Randomized trial' }
+        ], value => { mode = value; draw(); });
+    </script>
+</body>
+</html>

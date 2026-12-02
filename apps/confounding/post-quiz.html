@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Quiz - Confounding, Mediation and Colliders</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header stacked">
+            <a href="p6-three-rules.html" class="back-link">&larr; Back</a>
+            <h1>Let&rsquo;s Try Again</h1>
+        </header>
+
+        <div class="info-box">
+            <p>Now answer the same three questions again. This time all three are required.</p>
+            <p>If you answered earlier, your first answer is shown for reference.</p>
+        </div>
+
+        <div id="quiz-container"></div>
+
+        <div id="take-home" class="teaching-box take-home hidden">
+            <p><strong>Take-home messages</strong></p>
+            <ul>
+                <li><strong>Confounders</strong> distort the observed relationship between an exposure and an outcome. <strong>Mediators</strong> explain how or why the exposure leads to the outcome.</li>
+                <li><strong>RCTs</strong> are the gold standard for eliminating confounding. In observational studies, <strong>adjust statistically</strong> for known confounders to reduce bias.</li>
+                <li><strong>Colliders</strong> create false associations when a study selects on them or adjusts for them. Do not condition on a common effect.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="js/quiz.js"></script>
+    <script>
+        Quiz.renderPostQuiz(
+            document.getElementById('quiz-container'),
+            () => {
+                Quiz.clear();
+                window.location.href = '../../didactics.html';
+            },
+            () => { document.getElementById('take-home').classList.remove('hidden'); }
+        );
+    </script>
+</body>
+</html>

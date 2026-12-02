@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Same Triangle, Three Rules - Confounding, Mediation and Colliders</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>6: Same Triangle, Three Rules</h1>
+            <a href="../../didactics.html" class="back-link">&larr; Back to Didactics</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot active"></span>
+        </div>
+
+        <div class="teaching-box">
+            <p>Every diagram in this module had the same three boxes. The <strong>direction of the arrows</strong> decided what to do with the third variable.</p>
+        </div>
+
+        <div class="dag-row three">
+            <div class="dag-card">
+                <h3>Confounder</h3>
+                <div id="dag-c"></div>
+                <p>Arrows point <strong>out</strong> to both</p>
+                <p class="dag-rule">Randomize or adjust</p>
+            </div>
+            <div class="dag-card">
+                <h3>Mediator</h3>
+                <div id="dag-m"></div>
+                <p>Arrows <strong>chain through</strong></p>
+                <p class="dag-rule">Don&rsquo;t adjust (for the total effect)</p>
+            </div>
+            <div class="dag-card">
+                <h3>Collider</h3>
+                <div id="dag-x"></div>
+                <p>Arrows point <strong>in</strong> from both</p>
+                <p class="dag-rule">Don&rsquo;t adjust or select on it</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Practice: antibiotic timing in sepsis</h2>
+        <div class="info-box">
+            <p>An observational study of ED patients with sepsis asks: <strong>does giving antibiotics sooner lower in-hospital mortality?</strong></p>
+            <p>The authors are deciding which variables to put in their regression model. Tag each one.</p>
+        </div>
+
+        <div id="picker"></div>
+        <p id="score" class="role-score hidden"></p>
+
+        <div class="warning-box">
+            <p><strong>At journal club,</strong> find the list of adjusted variables in the methods and ask of each one: does it point into the exposure, sit between exposure and outcome, or get pointed at by both?</p>
+        </div>
+
+        <div class="buttons">
+            <button onclick="window.location.href='p5-colliders.html'" class="btn btn-secondary">Previous</button>
+            <button onclick="window.location.href='post-quiz.html'" class="btn btn-primary">Final Quiz</button>
+        </div>
+    </div>
+
+    <script src="js/dag.js"></script>
+    <script src="js/role-picker.js"></script>
+    <script>
+        const small = (top) => Dag.triangle({ label: top, w: 128 }, { label: 'Exposure', w: 116 }, { label: 'Outcome', w: 116 });
+
+        Dag.render(document.getElementById('dag-c'), {
+            label: 'Confounder: arrows from the confounder to exposure and outcome',
+            nodes: small('Confounder'),
+            edges: [{ from: 'top', to: 'exposure' }, { from: 'top', to: 'outcome' }, { from: 'exposure', to: 'outcome' }]
+        });
+        Dag.render(document.getElementById('dag-m'), {
+            label: 'Mediator: exposure to mediator to outcome',
+            nodes: small('Mediator'),
+            edges: [{ from: 'exposure', to: 'top' }, { from: 'top', to: 'outcome' }, { from: 'exposure', to: 'outcome' }]
+        });
+        Dag.render(document.getElementById('dag-x'), {
+            label: 'Collider: arrows from exposure and outcome into the collider',
+            nodes: small('Collider'),
+            edges: [{ from: 'exposure', to: 'top' }, { from: 'outcome', to: 'top' }]
+        });
+
+        RolePicker.render(document.getElementById('picker'), {
+            roles: ['Confounder', 'Mediator', 'Collider'],
+            scoreEl: document.getElementById('score'),
+            items: [
+                {
+                    label: 'Illness severity at arrival',
+                    detail: 'For example, SOFA score or septic shock on arrival',
+                    answer: 'Confounder',
+                    why: 'Sicker patients get antibiotics faster and are also more likely to die. Adjust for it, or early antibiotics may look harmful.'
+                },
+                {
+                    label: 'Clearance of bacteremia',
+                    detail: 'Negative repeat blood cultures',
+                    answer: 'Mediator',
+                    why: 'Antibiotics clear the bloodstream infection, and that is how they save lives. Adjusting for it would hide the benefit the study is trying to measure.'
+                },
+                {
+                    label: 'Hospital length of stay',
+                    answer: 'Collider',
+                    why: 'Antibiotic timing changes how long patients stay, and dying early shortens a stay. Both arrows point into length of stay, so adjusting for it creates a false association. Leave it out.'
+                },
+                {
+                    label: 'Age',
+                    answer: 'Confounder',
+                    why: 'Older patients often present atypically, which delays antibiotics, and they are more likely to die. Adjust for it.'
+                }
+            ]
+        });
+    </script>
+</body>
+</html>

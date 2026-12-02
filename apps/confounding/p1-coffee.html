@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee and Longevity - Confounding, Mediation and Colliders</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>1: Coffee and Longevity</h1>
+            <a href="../../didactics.html" class="back-link">&larr; Back to Didactics</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+        </div>
+
+        <div class="headline-card">
+            <div class="headline-kicker">Large cohort studies</div>
+            <div class="headline-text">Coffee drinkers live longer</div>
+            <div class="headline-question">Should we prescribe coffee?</div>
+            <p class="citation">O&rsquo;Keefe JH, DiNicolantonio JJ, Lavie CJ. Coffee for Cardioprotection and Longevity. <em>Prog Cardiovasc Dis.</em> 2018;61(1):38-42.</p>
+        </div>
+
+        <div class="teaching-box">
+            <p>Before deciding, ask what else differs between people who drink coffee and people who don&rsquo;t. A third variable can play two very different roles.</p>
+        </div>
+
+        <div class="dag-row">
+            <div class="dag-card">
+                <h3>Confounder</h3>
+                <div id="dag-confounder"></div>
+                <p>Associated with both the <strong>exposure</strong> and the <strong>outcome</strong>. It can <strong>distort the observed relationship</strong>.</p>
+            </div>
+            <div class="dag-card">
+                <h3>Mediator</h3>
+                <div id="dag-mediator"></div>
+                <p>Lies <strong>on the causal pathway</strong> between the exposure and the outcome. It is <strong>how</strong> the exposure works.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Sort the variables</h2>
+        <p>Exposure: <strong>coffee</strong>. Outcome: <strong>life expectancy</strong>. Tag each variable as a confounder or a mediator.</p>
+
+        <div id="picker"></div>
+        <p id="score" class="role-score hidden"></p>
+
+        <div id="wrap" class="warning-box hidden">
+            <p><strong>Confounders</strong> can make coffee look better than it is: wealthier, more active people drink more coffee <em>and</em> live longer.</p>
+            <p><strong>Mediators</strong> are how coffee would help, if it helps. They are part of the effect, not a distortion of it.</p>
+        </div>
+
+        <div class="buttons">
+            <button onclick="window.location.href='pre-quiz.html'" class="btn btn-secondary">Previous</button>
+            <button onclick="window.location.href='p2-confounding.html'" class="btn btn-primary">Next</button>
+        </div>
+    </div>
+
+    <script src="js/dag.js"></script>
+    <script src="js/role-picker.js"></script>
+    <script>
+        Dag.render(document.getElementById('dag-confounder'), {
+            label: 'Confounder points to both exposure and outcome; exposure points to outcome',
+            nodes: Dag.triangle({ label: 'Confounder' }, { label: 'Exposure' }, { label: 'Outcome' }),
+            edges: [
+                { from: 'top', to: 'exposure' },
+                { from: 'top', to: 'outcome' },
+                { from: 'exposure', to: 'outcome' }
+            ]
+        });
+
+        Dag.render(document.getElementById('dag-mediator'), {
+            label: 'Exposure points to mediator, mediator points to outcome, exposure points to outcome',
+            nodes: Dag.triangle({ label: 'Mediator' }, { label: 'Exposure' }, { label: 'Outcome' }),
+            edges: [
+                { from: 'exposure', to: 'top' },
+                { from: 'top', to: 'outcome' },
+                { from: 'exposure', to: 'outcome' }
+            ]
+        });
+
+        RolePicker.render(document.getElementById('picker'), {
+            roles: ['Confounder', 'Mediator'],
+            scoreEl: document.getElementById('score'),
+            onComplete: () => document.getElementById('wrap').classList.remove('hidden'),
+            items: [
+                {
+                    label: 'Socioeconomic status',
+                    answer: 'Confounder',
+                    why: 'Wealthier people drink more coffee and also live longer for many other reasons. Coffee does not change your income.'
+                },
+                {
+                    label: 'Reduced inflammation from antioxidants',
+                    answer: 'Mediator',
+                    why: 'Coffee lowers inflammation, and lower inflammation may lengthen life. It is a step on the path from coffee to survival.'
+                },
+                {
+                    label: 'Physical activity',
+                    answer: 'Confounder',
+                    why: 'Active people are more likely to drink coffee, and activity independently lengthens life.'
+                },
+                {
+                    label: 'Improved insulin sensitivity',
+                    answer: 'Mediator',
+                    why: 'Coffee may improve insulin sensitivity, which lowers diabetes risk. That is one way coffee could work.'
+                },
+                {
+                    label: 'Diet',
+                    answer: 'Confounder',
+                    why: 'Overall diet is linked to coffee habits and has its own effect on life expectancy.'
+                },
+                {
+                    label: 'Neuroprotection',
+                    answer: 'Mediator',
+                    why: 'If coffee protects the brain and that lowers dementia deaths, neuroprotection lies on the causal pathway.'
+                }
+            ]
+        });
+    </script>
+</body>
+</html>
