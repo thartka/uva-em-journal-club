@@ -78,9 +78,10 @@
 
         // Observational view: each diagram shows the wrong move and its result.
         // Dashed arrow = the association the study observes between treatment
-        // and outcome; on the mediator it is crossed out because adjusting hides it.
+        // and outcome. On the mediator, a solid arrow (the real effect) is
+        // crossed out because adjusting hides it.
         const falseLink = { from: 'exposure', to: 'outcome', dash: 'dashed' };
-        const hiddenLink = { from: 'exposure', to: 'outcome', dash: 'dashed', cross: true };
+        const hiddenLink = { from: 'exposure', to: 'outcome', cross: true };
 
         function draw(mode) {
             const rct = mode === 'rct';
@@ -100,7 +101,7 @@
             Dag.render(document.getElementById('dag-m'), {
                 label: rct
                     ? 'Treatment points to the mediator, which points to the outcome'
-                    : 'Mediator adjusted for, which blocks the path; the dashed arrow from treatment to outcome is crossed out',
+                    : 'Mediator adjusted for, which blocks the path; the arrow from treatment to outcome is crossed out',
                 nodes: nodes('Mediator', rct, rct ? {} : { sub: 'adjusted', cls: 'shaded' }),
                 edges: [
                     { from: 'exposure', to: 'top', cls: rct ? '' : 'faded' },
