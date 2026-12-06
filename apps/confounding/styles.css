@@ -1,4 +1,4 @@
-/* Confounding and RCTs module */
+/* Randomized Control Trials module */
 
 * {
     margin: 0;
@@ -387,9 +387,19 @@ body {
 .scatter-dot.none { fill: #232D4B; opacity: 0; }
 .scatter-trend.off { opacity: 0; }
 
-.predict + .predict {
-    margin-top: 22px;
+/* ---- Walkthrough sections (colliders) ---- */
+.walk-step {
+    max-width: 560px;
+    margin: 0 auto 26px;
+    scroll-margin-top: 12px;
 }
+
+.walk-step + .walk-step {
+    padding-top: 18px;
+    border-top: 1px dashed #e0e0e0;
+}
+
+.dag-strip .dag-svg { max-width: 400px; }
 
 .scatter-trend {
     stroke: #c62828;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confounders and Mediators - Confounding and RCTs</title>
+    <title>Confounders and Mediators - Randomized Control Trials</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -49,12 +49,12 @@
     <script src="js/role-picker.js"></script>
     <script>
         Dag.render(document.getElementById('dag-confounder'), {
-            label: 'Confounder points to coffee and to survival; a dotted line links coffee and survival',
+            label: 'Confounder points to coffee and to survival; a dashed arrow runs from coffee to survival',
             nodes: Dag.triangle({ label: 'Confounder' }, { label: 'Coffee' }, { label: 'Survival' }),
             edges: [
                 { from: 'top', to: 'exposure' },
                 { from: 'top', to: 'outcome' },
-                { from: 'exposure', to: 'outcome', dash: 'dotted', noArrow: true }
+                { from: 'exposure', to: 'outcome', dash: 'dashed' }
             ]
         });
 

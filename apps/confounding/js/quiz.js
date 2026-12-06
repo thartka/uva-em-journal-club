@@ -1,5 +1,5 @@
 /**
- * Confounding and RCTs module: end-of-module quiz.
+ * Randomized Control Trials module: end-of-module quiz.
  * Options always appear in the order listed here, so the projector
  * matches every phone in the room. The correct answer is never the
  * longest option (checked by Quiz.check()).

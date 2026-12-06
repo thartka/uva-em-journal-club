@@ -1,5 +1,5 @@
 /**
- * Shared helpers for the Confounding and RCTs module:
+ * Shared helpers for the Randomized Control Trials module:
  * a seeded random number generator (so every phone and the projector
  * show the same simulated people) and segmented toggles.
  */
