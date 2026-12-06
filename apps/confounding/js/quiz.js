@@ -1,146 +1,82 @@
 /**
- * Confounding module: pre-quiz and post-quiz.
- * The same three questions are asked before and after the module.
+ * Confounding and RCTs module: end-of-module quiz.
  * Options always appear in the order listed here, so the projector
- * matches every phone in the room.
+ * matches every phone in the room. The correct answer is never the
+ * longest option (checked by Quiz.check()).
  */
 
 const Quiz = (() => {
 
-    const STORAGE_KEY = 'confounding_quiz';
-
     const QUESTIONS = [
         {
             id: 'q1',
-            prompt: 'A cohort study finds that daily coffee drinkers live longer. People who exercise are more likely to drink coffee, and exercise independently lengthens life. In this study, physical activity is best described as a:',
+            prompt: 'Coffee lowers inflammation, and lower inflammation lengthens life. In a study of coffee and survival, inflammation is a:',
             options: [
-                { key: 'A', text: 'Mediator' },
-                { key: 'B', text: 'Confounder' },
-                { key: 'C', text: 'Collider' },
+                { key: 'A', text: 'Confounder' },
+                { key: 'B', text: 'Collider' },
+                { key: 'C', text: 'Mediator' },
                 { key: 'D', text: 'Outcome' }
             ],
-            correct: 'B',
+            correct: 'C',
             explanations: {
-                A: 'A mediator is caused by the exposure and sits on the pathway to the outcome. Coffee does not make people exercise here. Exercise is linked to coffee drinking and separately affects survival, which makes it a confounder.',
-                B: 'Correct. Physical activity is associated with the exposure (coffee) and independently affects the outcome (survival), so it can distort the observed relationship between them.',
-                C: 'A collider is caused by both the exposure and the outcome: two arrows point into it. Here the arrows point out of physical activity, toward coffee drinking and toward survival.',
-                D: 'The outcome is survival. Physical activity is a third variable that affects both coffee drinking and survival.'
+                A: 'A confounder affects both coffee and survival. Here coffee changes inflammation, so inflammation is on the path.',
+                B: 'A collider is caused by both exposure and outcome. Here inflammation sits between them.',
+                C: 'Correct. Inflammation is on the path from coffee to survival: it is how coffee works.',
+                D: 'The outcome is survival. Inflammation is a step on the way there.'
             }
         },
         {
             id: 'q2',
-            prompt: 'Why does randomization control confounding better than multivariable adjustment?',
+            prompt: 'Why does randomization control confounding better than statistical adjustment?',
             options: [
-                { key: 'A', text: 'It produces larger effect sizes' },
-                { key: 'B', text: 'It removes mediators from the causal pathway' },
-                { key: 'C', text: 'It balances both measured and unmeasured confounders between groups' },
-                { key: 'D', text: 'It allows a smaller sample size' }
+                { key: 'A', text: 'It makes the treatment effect larger' },
+                { key: 'B', text: 'It removes mediators from the path between treatment and outcome' },
+                { key: 'C', text: 'It needs fewer patients to reach significance' },
+                { key: 'D', text: 'It balances confounders, even unmeasured ones' }
             ],
-            correct: 'C',
+            correct: 'D',
             explanations: {
-                A: 'Randomization does not make effects larger. It makes the comparison fair, which often makes an apparent effect smaller or makes it disappear.',
-                B: 'Randomization leaves mediators in place: the treatment still works through its mechanisms. What it breaks is the arrow from confounders into the exposure.',
-                C: 'Correct. A coin flip decides who is exposed, so no patient characteristic can influence exposure, including ones nobody measured. Adjustment can only handle confounders that were measured, and measured well.',
-                D: 'Randomization does not reduce the sample size a study needs. Many trials need very large samples.'
+                A: 'Randomization makes the comparison fair, not the effect bigger.',
+                B: 'Mediators stay in place in a trial. The treatment still works through them.',
+                C: 'Randomization does not reduce the sample size a trial needs.',
+                D: 'Correct. A coin flip cannot depend on any patient trait, measured or not. Adjustment only handles what was measured.'
             }
         },
         {
             id: 'q3',
-            prompt: 'Early in the COVID-19 pandemic, several studies of hospitalized patients found that smokers were less likely than nonsmokers to have COVID-19. What is the most likely explanation?',
+            prompt: 'An RCT of a new sepsis drug reports outcomes only for patients still in the hospital on day 3. What is the main problem?',
             options: [
-                { key: 'A', text: 'Smoking protects against COVID-19' },
-                { key: 'B', text: 'Smoking is a mediator between infection and hospitalization' },
-                { key: 'C', text: 'Random chance' },
-                { key: 'D', text: 'Restricting the study to hospitalized patients created a false association' }
+                { key: 'A', text: 'Being in the hospital on day 3 is a confounder that belongs in the model' },
+                { key: 'B', text: 'Selecting patients after randomization can create bias' },
+                { key: 'C', text: 'The coin flip did not balance the groups at enrollment' },
+                { key: 'D', text: 'The trial needed a longer follow-up period' }
             ],
-            correct: 'D',
+            correct: 'B',
             explanations: {
-                A: 'The data come only from hospitalized patients. Smoking-related illness and COVID-19 are both reasons for admission, so selecting on admission can make one look protective against the other even when it is not.',
-                B: 'A mediator lies on the pathway from exposure to outcome. The problem here is who was let into the study, not the mechanism of disease.',
-                C: 'The pattern appeared in several studies, so chance is an unlikely explanation. It is systematic, and it comes from how patients were selected.',
-                D: 'Correct. Hospitalization is a collider: both smoking and COVID-19 can lead to admission. Among admitted patients, smokers are often there for other reasons, so fewer of them have COVID-19, even though smoking does not protect anyone.'
+                A: 'Still being in the hospital is caused by the drug and by how sick patients are: a collider. Adjusting for it adds bias.',
+                B: 'Correct. Staying to day 3 depends on both the drug and the outcome. Selecting on it undoes randomization. Analyze everyone randomized.',
+                C: 'The groups were balanced at enrollment. The problem is who was dropped afterward.',
+                D: 'Follow-up length is not the issue. Dropping patients after randomization is.'
             }
         }
     ];
 
-    function _load() {
-        try {
-            return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || {};
-        } catch { return {}; }
+    /** Throws if any correct answer is the longest option. */
+    function check() {
+        QUESTIONS.forEach(q => {
+            const correct = q.options.find(o => o.key === q.correct).text.length;
+            const longest = Math.max(...q.options.filter(o => o.key !== q.correct).map(o => o.text.length));
+            if (correct >= longest) throw new Error(`${q.id}: the correct answer is the longest option`);
+        });
+        return true;
     }
 
-    function _save(data) {
-        try {
-            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch { /* storage unavailable: answers simply are not remembered */ }
-    }
-
-    function _storeAnswer(phase, questionId, answerKey) {
-        const data = _load();
-        if (!data[phase]) data[phase] = {};
-        data[phase][questionId] = answerKey;
-        _save(data);
-    }
-
-    function clear() {
-        try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
-    }
-
-    /** Pre-quiz: optional, no feedback. */
-    function renderPreQuiz(container, onComplete) {
-        const stored = _load();
-        const pre = stored.pre || {};
-
+    function render(container, onSubmitted, onFinish) {
         container.innerHTML = '';
         const form = document.createElement('div');
         form.className = 'quiz-form';
 
-        QUESTIONS.forEach(q => {
-            const block = _buildQuestionBlock(q, pre[q.id] || null, false);
-            block.addEventListener('change', () => {
-                const selected = block.querySelector(`input[name="${q.id}"]:checked`);
-                if (selected) _storeAnswer('pre', q.id, selected.value);
-            });
-            form.appendChild(block);
-        });
-
-        const btnRow = document.createElement('div');
-        btnRow.className = 'buttons';
-
-        const skipBtn = document.createElement('button');
-        skipBtn.className = 'btn btn-secondary';
-        skipBtn.textContent = 'Skip';
-        skipBtn.onclick = () => onComplete();
-
-        const nextBtn = document.createElement('button');
-        nextBtn.className = 'btn btn-primary';
-        nextBtn.textContent = 'Submit & Continue';
-        nextBtn.onclick = () => onComplete();
-
-        btnRow.appendChild(skipBtn);
-        btnRow.appendChild(nextBtn);
-        form.appendChild(btnRow);
-        container.appendChild(form);
-    }
-
-    /** Post-quiz: all questions required, shows the earlier answer and feedback. */
-    function renderPostQuiz(container, onComplete, onSubmitted) {
-        const stored = _load();
-        const preAnswers = stored.pre || {};
-        const post = stored.post || {};
-
-        container.innerHTML = '';
-        const form = document.createElement('div');
-        form.className = 'quiz-form';
-
-        QUESTIONS.forEach(q => {
-            const block = _buildQuestionBlock(q, post[q.id] || null, true, preAnswers[q.id] || null);
-            block.addEventListener('change', () => {
-                const selected = block.querySelector(`input[name="${q.id}"]:checked`);
-                if (selected) _storeAnswer('post', q.id, selected.value);
-            });
-            form.appendChild(block);
-        });
+        QUESTIONS.forEach(q => form.appendChild(_buildQuestionBlock(q)));
 
         const errorMsg = document.createElement('p');
         errorMsg.className = 'quiz-error';
@@ -171,7 +107,7 @@ const Quiz = (() => {
             const finishBtn = document.createElement('button');
             finishBtn.className = 'btn btn-primary';
             finishBtn.textContent = 'Finish';
-            finishBtn.onclick = () => onComplete();
+            finishBtn.onclick = () => onFinish();
             btnRow.appendChild(finishBtn);
 
             if (onSubmitted) onSubmitted();
@@ -182,7 +118,7 @@ const Quiz = (() => {
         container.appendChild(form);
     }
 
-    function _buildQuestionBlock(question, selectedKey, showPrevious, previousKey) {
+    function _buildQuestionBlock(question) {
         const block = document.createElement('div');
         block.className = 'question-block';
         block.dataset.qid = question.id;
@@ -191,14 +127,6 @@ const Quiz = (() => {
         prompt.className = 'question-prompt';
         prompt.textContent = `${question.id.slice(1)}. ${question.prompt}`;
         block.appendChild(prompt);
-
-        if (showPrevious && previousKey) {
-            const prev = document.createElement('p');
-            prev.className = 'previous-answer';
-            const prevOpt = question.options.find(o => o.key === previousKey);
-            prev.textContent = `Your initial answer: ${previousKey}) ${prevOpt ? prevOpt.text : ''}`;
-            block.appendChild(prev);
-        }
 
         const optList = document.createElement('div');
         optList.className = 'options-list';
@@ -210,7 +138,6 @@ const Quiz = (() => {
             radio.type = 'radio';
             radio.name = question.id;
             radio.value = opt.key;
-            if (selectedKey === opt.key) radio.checked = true;
 
             const text = document.createElement('span');
             text.textContent = `${opt.key}) ${opt.text}`;
@@ -232,7 +159,6 @@ const Quiz = (() => {
     function _showFeedback(form, answers) {
         QUESTIONS.forEach(q => {
             const block = form.querySelector(`[data-qid="${q.id}"]`);
-            if (!block) return;
             const selected = answers[q.id];
             const isCorrect = selected === q.correct;
             const feedbackDiv = block.querySelector('.feedback');
@@ -242,7 +168,6 @@ const Quiz = (() => {
             feedbackDiv.style.display = 'block';
 
             block.querySelectorAll('input[type="radio"]').forEach(r => { r.disabled = true; });
-
             block.querySelectorAll('.option-label').forEach(label => {
                 const radio = label.querySelector('input');
                 if (radio.value === q.correct) label.classList.add('correct-option');
@@ -251,10 +176,7 @@ const Quiz = (() => {
         });
     }
 
-    return {
-        QUESTIONS,
-        renderPreQuiz,
-        renderPostQuiz,
-        clear
-    };
+    return { QUESTIONS, check, render };
 })();
+
+if (typeof module !== 'undefined') module.exports = Quiz;

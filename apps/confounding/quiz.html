@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Confounding and RCTs</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>4: Quiz</h1>
+            <a href="../../didactics.html" class="back-link">&larr; Back to Didactics</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot active"></span>
+        </div>
+
+        <div id="quiz-container"></div>
+
+        <div id="take-home" class="teaching-box take-home hidden">
+            <p><strong>Take-home messages</strong></p>
+            <ul>
+                <li><strong>Confounders</strong> distort the result. <strong>Mediators</strong> are how the exposure works.</li>
+                <li><strong>Colliders</strong> create false links when a study selects on them or adjusts for them.</li>
+                <li><strong>RCTs</strong> balance confounders, measured or not. Analyze everyone randomized.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="js/quiz.js"></script>
+    <script>
+        Quiz.render(
+            document.getElementById('quiz-container'),
+            () => { document.getElementById('take-home').classList.remove('hidden'); },
+            () => { window.location.href = '../../didactics.html'; }
+        );
+    </script>
+</body>
+</html>

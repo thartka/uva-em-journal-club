@@ -108,11 +108,12 @@ const Dag = (() => {
         Object.values(nodes).forEach(n => {
             const g = el('g', { class: `dag-node${n.cls ? ' ' + n.cls : ''}`, transform: `translate(${n.x}, ${n.y})` });
             g.appendChild(el('rect', { x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h, rx: 8 }));
+            // Baselines scale with box height, so taller boxes can carry bigger labels
             if (n.sub) {
-                g.appendChild(el('text', { 'text-anchor': 'middle', y: -2 }, n.label));
-                g.appendChild(el('text', { class: 'dag-sublabel', 'text-anchor': 'middle', y: 13 }, n.sub));
+                g.appendChild(el('text', { 'text-anchor': 'middle', y: -n.h * 0.08 }, n.label));
+                g.appendChild(el('text', { class: 'dag-sublabel', 'text-anchor': 'middle', y: n.h * 0.3 }, n.sub));
             } else {
-                g.appendChild(el('text', { 'text-anchor': 'middle', y: 5 }, n.label));
+                g.appendChild(el('text', { 'text-anchor': 'middle', y: n.h * 0.12 }, n.label));
             }
             svg.appendChild(g);
         });

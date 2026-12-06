@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why RCTs Work - Confounding and RCTs</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>3: Why RCTs Work</h1>
+            <a href="../../didactics.html" class="back-link">&larr; Back to Didactics</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot done"></span>
+            <span class="step-dot done"></span>
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+        </div>
+
+        <p class="lead">A coin flip decides who gets treated.</p>
+
+        <div id="toggle"></div>
+
+        <div class="dag-row three">
+            <div class="dag-card">
+                <h3>Confounder</h3>
+                <div id="dag-c"></div>
+                <p id="cap-c" class="dag-caption"></p>
+            </div>
+            <div class="dag-card">
+                <h3>Mediator</h3>
+                <div id="dag-m"></div>
+                <p id="cap-m" class="dag-caption"></p>
+            </div>
+            <div class="dag-card">
+                <h3>Collider</h3>
+                <div id="dag-x"></div>
+                <p id="cap-x" class="dag-caption"></p>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button onclick="window.location.href='p2-colliders.html'" class="btn btn-secondary">Previous</button>
+            <button onclick="window.location.href='quiz.html'" class="btn btn-primary">Quiz</button>
+        </div>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/dag.js"></script>
+    <script>
+        const CAPTIONS = {
+            obs: {
+                c: ['bad', 'Biases the result. Adjust only for what you measured.'],
+                m: ['neutral', 'Part of the effect. Don’t adjust.'],
+                x: ['bad', 'Biases the result if the study selects on it.']
+            },
+            rct: {
+                c: ['good', 'Arrow cut. Balanced, measured or not.'],
+                m: ['good', 'Left alone. The trial measures the whole effect.'],
+                x: ['good', 'Analyze everyone randomized (intention to treat).']
+            }
+        };
+
+        const nodes = (top, rct, extra) => Dag.triangle(
+            { label: top, w: 150, h: 54, ...extra },
+            { label: 'Treatment', sub: rct ? 'coin flip' : '', w: 140, h: 54 },
+            { label: 'Outcome', w: 140, h: 54 }
+        );
+
+        function caption(id, [tone, text]) {
+            const el = document.getElementById(id);
+            el.className = `dag-caption ${tone}`;
+            el.textContent = text;
+        }
+
+        function draw(mode) {
+            const rct = mode === 'rct';
+
+            Dag.render(document.getElementById('dag-c'), {
+                label: rct ? 'Randomization cuts the arrow from the confounder into treatment' : 'Confounder points to treatment and outcome',
+                nodes: nodes('Confounder', rct),
+                edges: [
+                    { from: 'top', to: 'exposure', cls: rct ? 'faded' : '', cross: rct },
+                    { from: 'top', to: 'outcome' },
+                    { from: 'exposure', to: 'outcome' }
+                ]
+            });
+
+            Dag.render(document.getElementById('dag-m'), {
+                label: 'Treatment points to the mediator, which points to the outcome',
+                nodes: nodes('Mediator', rct),
+                edges: [
+                    { from: 'exposure', to: 'top' },
+                    { from: 'top', to: 'outcome' }
+                ]
+            });
+
+            Dag.render(document.getElementById('dag-x'), {
+                label: rct ? 'Treatment and outcome point into the collider; no one is selected on it' : 'Treatment and outcome point into the collider, which the study selects on',
+                nodes: nodes('Collider', rct, rct ? {} : { sub: 'selected on', cls: 'shaded' }),
+                edges: [
+                    { from: 'exposure', to: 'top' },
+                    { from: 'outcome', to: 'top' }
+                ],
+                spurious: rct ? [] : [{ from: 'exposure', to: 'outcome', bend: 28 }]
+            });
+
+            caption('cap-c', CAPTIONS[mode].c);
+            caption('cap-m', CAPTIONS[mode].m);
+            caption('cap-x', CAPTIONS[mode].x);
+        }
+
+        Common.segmented(document.getElementById('toggle'), [
+            { value: 'obs', label: 'Observational study' },
+            { value: 'rct', label: 'Randomized trial' }
+        ], draw);
+    </script>
+</body>
+</html>

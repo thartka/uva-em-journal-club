@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confounders and Mediators - Confounding and RCTs</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>1: Confounders and Mediators</h1>
+            <a href="../../didactics.html" class="back-link">&larr; Back to Didactics</a>
+        </header>
+
+        <div class="step-indicator" aria-hidden="true">
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+        </div>
+
+        <p class="lead">Coffee drinkers live longer. <span class="accent">Why?</span></p>
+
+        <div class="dag-row">
+            <div class="dag-card">
+                <h3>Confounder</h3>
+                <div id="dag-confounder"></div>
+                <p>Affects both exposure and outcome</p>
+            </div>
+            <div class="dag-card">
+                <h3>Mediator</h3>
+                <div id="dag-mediator"></div>
+                <p>On the path from exposure to outcome</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Confounder or mediator?</h2>
+        <div id="picker"></div>
+
+        <div class="buttons">
+            <button onclick="window.location.href='p2-colliders.html'" class="btn btn-primary">Next</button>
+        </div>
+    </div>
+
+    <script src="js/dag.js"></script>
+    <script src="js/role-picker.js"></script>
+    <script>
+        Dag.render(document.getElementById('dag-confounder'), {
+            label: 'Confounder points to coffee and to survival; coffee points to survival',
+            nodes: Dag.triangle({ label: 'Confounder' }, { label: 'Coffee' }, { label: 'Survival' }),
+            edges: [
+                { from: 'top', to: 'exposure' },
+                { from: 'top', to: 'outcome' },
+                { from: 'exposure', to: 'outcome' }
+            ]
+        });
+
+        Dag.render(document.getElementById('dag-mediator'), {
+            label: 'Coffee points to the mediator, which points to survival',
+            nodes: Dag.triangle({ label: 'Mediator' }, { label: 'Coffee' }, { label: 'Survival' }),
+            edges: [
+                { from: 'exposure', to: 'top' },
+                { from: 'top', to: 'outcome' }
+            ]
+        });
+
+        RolePicker.render(document.getElementById('picker'), {
+            roles: ['Confounder', 'Mediator'],
+            items: [
+                { label: 'Socioeconomic status', answer: 'Confounder', why: 'linked to coffee and to survival' },
+                { label: 'Less inflammation', answer: 'Mediator', why: 'one way coffee could help' },
+                { label: 'Physical activity', answer: 'Confounder', why: 'linked to coffee and to survival' },
+                { label: 'Better insulin sensitivity', answer: 'Mediator', why: 'one way coffee could help' }
+            ]
+        });
+    </script>
+</body>
+</html>
