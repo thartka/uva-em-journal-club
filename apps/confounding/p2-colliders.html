@@ -20,11 +20,13 @@
             <span class="step-dot"></span>
         </div>
 
+        <p id="goal" class="lead"></p>
+
         <div class="dag-row">
             <div class="dag-card">
-                <h3>Collider</h3>
+                <h3 id="dag-title"></h3>
                 <div id="dag"></div>
-                <p>Caused by both</p>
+                <p id="dag-caption"></p>
             </div>
             <div class="scatter-card">
                 <div id="scatter"></div>
@@ -34,11 +36,8 @@
 
         <div id="toggle" class="hidden"></div>
 
-        <div id="predict" class="predict">
-            <p id="predict-question" class="predict-question"></p>
-            <div id="predict-buttons" class="role-buttons"></div>
-            <p id="predict-feedback" class="predict-feedback hidden"></p>
-        </div>
+        <div id="step-all" class="predict"></div>
+        <div id="step-selected" class="predict hidden"></div>
 
         <p id="rule" class="rule hidden">Don&rsquo;t select on, or adjust for, a common effect.</p>
 
@@ -56,12 +55,16 @@
             x: 'Board score',
             y: 'Research',
             collider: 'Matched',
+            goal: 'Are board scores and research related?',
             everyone: 'All applicants',
             selected: 'Matched residents',
-            question: 'Keep only the matched residents. Residents with more research have...',
-            choices: ['Higher board scores', 'Lower board scores', 'No relationship'],
-            answer: 'Lower board scores',
-            explain: 'Overall, more research goes with higher scores. Selecting on Matched flipped it.'
+            choices: ['Positive', 'Negative', 'None'],
+            askAll: 'Study all applicants. What is the relationship?',
+            answerAll: 'Positive',
+            explainAll: 'More research goes with higher board scores.',
+            askSelected: 'Now study only matched residents. What is the relationship?',
+            answerSelected: 'Negative',
+            explainSelected: 'Same applicants. Selecting on Matched flipped it.'
         };
 
         // 300 applicants. The two traits are positively correlated (RHO);
@@ -113,11 +116,11 @@
         svg.appendChild(make('text', { class: 'scatter-tick', x: W - R, y: H - B + 16, 'text-anchor': 'end' }, 'high'));
 
         const dots = people.map(p => {
-            const c = make('circle', { class: 'scatter-dot all', cx: sx(p.x), cy: sy(p.y), r: 4 });
+            const c = make('circle', { class: 'scatter-dot none', cx: sx(p.x), cy: sy(p.y), r: 4 });
             svg.appendChild(c);
             return c;
         });
-        const trend = make('line', { class: 'scatter-trend', x1: 0, y1: 0, x2: 0, y2: 0 });
+        const trend = make('line', { class: 'scatter-trend off', x1: 0, y1: 0, x2: 0, y2: 0 });
         svg.appendChild(trend);
         document.getElementById('scatter').appendChild(svg);
 
@@ -128,11 +131,39 @@
             trend.setAttribute('y1', sy(y(f.minX)));
             trend.setAttribute('x2', sx(f.maxX));
             trend.setAttribute('y2', sy(y(f.maxX)));
+            trend.setAttribute('class', 'scatter-trend');
             return f.r;
         }
 
-        function draw(mode) {
-            const selectedOnly = mode === 'selected';
+        // ---- Diagram: the question arrow, then the collider ----
+        function drawDag(stage) {
+            const collider = stage === 'selected';
+            const sign = { unknown: '?', everyone: '+', selected: '−' }[stage];
+            const nodes = Dag.triangle(
+                { label: EXAMPLE.collider, sub: 'selected on', cls: 'shaded' },
+                { label: EXAMPLE.x },
+                { label: EXAMPLE.y }
+            );
+            // Before the collider appears, the two boxes sit in a short strip;
+            // the diagram grows when Matched is added on top.
+            const pair = nodes.filter(n => n.id !== 'top').map(n => ({ ...n, y: 62 }));
+            Dag.render(document.getElementById('dag'), {
+                label: collider
+                    ? `${EXAMPLE.x} and ${EXAMPLE.y} both point into ${EXAMPLE.collider}`
+                    : `A dotted arrow with ${sign} between ${EXAMPLE.x} and ${EXAMPLE.y}`,
+                height: collider ? 230 : 110,
+                nodes: collider ? nodes : pair,
+                edges: [
+                    { from: 'exposure', to: 'outcome', dash: 'dotted', label: sign },
+                    ...(collider ? [{ from: 'exposure', to: 'top' }, { from: 'outcome', to: 'top' }] : [])
+                ]
+            });
+            document.getElementById('dag-title').textContent = collider ? 'Collider' : 'Is there a link?';
+            document.getElementById('dag-caption').textContent = collider ? `${EXAMPLE.collider} is caused by both` : '';
+        }
+
+        function show(stage) {
+            const selectedOnly = stage === 'selected';
             dots.forEach((dot, i) => {
                 const p = people[i];
                 dot.setAttribute('class', `scatter-dot ${selectedOnly ? (p.selected ? 'in' : 'out') : 'all'}`);
@@ -141,47 +172,54 @@
             const r = drawTrend(shown);
             document.getElementById('stat').textContent =
                 `${selectedOnly ? EXAMPLE.selected : EXAMPLE.everyone} (n = ${shown.length}): r = ${r.toFixed(2)}`;
-
-            Dag.render(document.getElementById('dag'), {
-                label: `${EXAMPLE.x} and ${EXAMPLE.y} both point into ${EXAMPLE.collider}`,
-                height: 230,
-                nodes: Dag.triangle(
-                    { label: EXAMPLE.collider, sub: selectedOnly ? 'selected on' : '', cls: selectedOnly ? 'shaded' : '' },
-                    { label: EXAMPLE.x },
-                    { label: EXAMPLE.y }
-                ),
-                edges: [
-                    { from: 'exposure', to: 'top' },
-                    { from: 'outcome', to: 'top' }
-                ],
-                spurious: selectedOnly ? [{ from: 'exposure', to: 'outcome', bend: 30 }] : []
-            });
+            drawDag(stage);
         }
 
-        const toggle = Common.segmented(document.getElementById('toggle'), [
-            { value: 'everyone', label: EXAMPLE.everyone },
-            { value: 'selected', label: EXAMPLE.selected }
-        ], draw);
+        // ---- Walkthrough: ask, then reveal ----
+        function ask(container, question, answer, explain, onAnswer) {
+            container.innerHTML = '';
+            const q = document.createElement('p');
+            q.className = 'predict-question';
+            q.textContent = question;
+            const buttons = document.createElement('div');
+            buttons.className = 'role-buttons';
+            const fb = document.createElement('p');
+            fb.className = 'predict-feedback hidden';
 
-        // ---- Predict, then reveal ----
-        document.getElementById('predict-question').textContent = EXAMPLE.question;
-        const buttonsEl = document.getElementById('predict-buttons');
-        EXAMPLE.choices.forEach(choice => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.textContent = choice;
-            btn.addEventListener('click', () => {
-                buttonsEl.querySelectorAll('button').forEach(b => { b.disabled = true; });
-                btn.classList.add('chosen');
-                const right = choice === EXAMPLE.answer;
-                const fb = document.getElementById('predict-feedback');
-                fb.textContent = `${right ? 'Correct.' : `${EXAMPLE.answer}.`} ${EXAMPLE.explain}`;
-                fb.className = `predict-feedback ${right ? 'correct' : 'incorrect'}`;
-                toggle.select('selected');
-                document.getElementById('toggle').classList.remove('hidden');
-                document.getElementById('rule').classList.remove('hidden');
+            EXAMPLE.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = choice;
+                btn.addEventListener('click', () => {
+                    buttons.querySelectorAll('button').forEach(b => { b.disabled = true; });
+                    btn.classList.add('chosen');
+                    const right = choice === answer;
+                    fb.textContent = `${right ? 'Correct.' : `${answer}.`} ${explain}`;
+                    fb.className = `predict-feedback ${right ? 'correct' : 'incorrect'}`;
+                    onAnswer();
+                });
+                buttons.appendChild(btn);
             });
-            buttonsEl.appendChild(btn);
+
+            container.append(q, buttons, fb);
+        }
+
+        document.getElementById('goal').textContent = EXAMPLE.goal;
+        document.getElementById('stat').textContent = 'r = ?';
+        drawDag('unknown');
+
+        ask(document.getElementById('step-all'), EXAMPLE.askAll, EXAMPLE.answerAll, EXAMPLE.explainAll, () => {
+            show('everyone');
+            document.getElementById('step-selected').classList.remove('hidden');
+        });
+
+        ask(document.getElementById('step-selected'), EXAMPLE.askSelected, EXAMPLE.answerSelected, EXAMPLE.explainSelected, () => {
+            const toggle = Common.segmented(document.getElementById('toggle'), [
+                { value: 'selected', label: EXAMPLE.selected },
+                { value: 'everyone', label: EXAMPLE.everyone }
+            ], show);
+            document.getElementById('toggle').classList.remove('hidden');
+            document.getElementById('rule').classList.remove('hidden');
         });
     </script>
 </body>

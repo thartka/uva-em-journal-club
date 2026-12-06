@@ -53,9 +53,9 @@
     <script>
         const CAPTIONS = {
             obs: {
-                c: ['bad', 'Biases the result. Adjust only for what you measured.'],
-                m: ['neutral', 'Part of the effect. Don’t adjust.'],
-                x: ['bad', 'Biases the result if the study selects on it.']
+                c: ['bad', 'Not adjusted (or never measured): a false link.'],
+                m: ['bad', 'Adjusted for: the real effect disappears.'],
+                x: ['bad', 'Selected on: a false link.']
             },
             rct: {
                 c: ['good', 'Arrow cut. Balanced, measured or not.'],
@@ -76,36 +76,46 @@
             el.textContent = text;
         }
 
+        // Observational view: each diagram shows the wrong move and its result.
+        // Dotted orange line = an association that is not causal.
+        const falseLink = { from: 'exposure', to: 'outcome', dash: 'dotted', noArrow: true };
+
         function draw(mode) {
             const rct = mode === 'rct';
 
             Dag.render(document.getElementById('dag-c'), {
-                label: rct ? 'Randomization cuts the arrow from the confounder into treatment' : 'Confounder points to treatment and outcome',
-                nodes: nodes('Confounder', rct),
+                label: rct
+                    ? 'Randomization cuts the arrow from the confounder into treatment'
+                    : 'Confounder not adjusted for; it points to treatment and outcome, creating a false link between them',
+                nodes: nodes('Confounder', rct, rct ? {} : { sub: 'not adjusted' }),
                 edges: [
                     { from: 'top', to: 'exposure', cls: rct ? 'faded' : '', cross: rct },
                     { from: 'top', to: 'outcome' },
-                    { from: 'exposure', to: 'outcome' }
+                    rct ? { from: 'exposure', to: 'outcome' } : falseLink
                 ]
             });
 
             Dag.render(document.getElementById('dag-m'), {
-                label: 'Treatment points to the mediator, which points to the outcome',
-                nodes: nodes('Mediator', rct),
+                label: rct
+                    ? 'Treatment points to the mediator, which points to the outcome'
+                    : 'Mediator adjusted for, which blocks the path from treatment to outcome',
+                nodes: nodes('Mediator', rct, rct ? {} : { sub: 'adjusted', cls: 'shaded' }),
                 edges: [
-                    { from: 'exposure', to: 'top' },
-                    { from: 'top', to: 'outcome' }
+                    { from: 'exposure', to: 'top', cls: rct ? '' : 'faded' },
+                    { from: 'top', to: 'outcome', cls: rct ? '' : 'faded' }
                 ]
             });
 
             Dag.render(document.getElementById('dag-x'), {
-                label: rct ? 'Treatment and outcome point into the collider; no one is selected on it' : 'Treatment and outcome point into the collider, which the study selects on',
+                label: rct
+                    ? 'Treatment and outcome point into the collider; no one is selected on it'
+                    : 'Collider selected on, creating a false link between treatment and outcome',
                 nodes: nodes('Collider', rct, rct ? {} : { sub: 'selected on', cls: 'shaded' }),
                 edges: [
                     { from: 'exposure', to: 'top' },
-                    { from: 'outcome', to: 'top' }
-                ],
-                spurious: rct ? [] : [{ from: 'exposure', to: 'outcome', bend: 28 }]
+                    { from: 'outcome', to: 'top' },
+                    ...(rct ? [] : [falseLink])
+                ]
             });
 
             caption('cap-c', CAPTIONS[mode].c);

@@ -244,6 +244,7 @@ body {
 /* Three small diagrams side by side: bigger labels so they read on a projector */
 .dag-row.three .dag-node text { font-size: 19px; }
 .dag-row.three .dag-node .dag-sublabel { font-size: 14px; }
+.dag-row.three .dag-edge.dotted { stroke-width: 6; stroke-dasharray: 0.1 11; }
 
 .dag-edge {
     stroke: #232D4B;
@@ -268,7 +269,7 @@ body {
 }
 
 .dag-edge-label {
-    font-size: 16px;
+    font-size: 22px;
     font-weight: 700;
     fill: #E57200;
 }
@@ -383,6 +384,12 @@ body {
 .scatter-dot.all { fill: #232D4B; opacity: 0.6; }
 .scatter-dot.in { fill: #E57200; opacity: 0.9; }
 .scatter-dot.out { fill: #c9cdd6; opacity: 0.5; }
+.scatter-dot.none { fill: #232D4B; opacity: 0; }
+.scatter-trend.off { opacity: 0; }
+
+.predict + .predict {
+    margin-top: 22px;
+}
 
 .scatter-trend {
     stroke: #c62828;

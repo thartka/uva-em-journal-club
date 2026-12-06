@@ -56,12 +56,14 @@ const Dag = (() => {
         });
 
         const defs = el('defs');
-        [['n', '#232D4B'], ['f', '#b0b4bd']].forEach(([suffix, color]) => {
+        // Markers scale with stroke width; the orange one sits on a thicker
+        // dotted line, so it is drawn smaller to end up the same size.
+        [['n', '#232D4B', 1], ['f', '#b0b4bd', 1], ['o', '#E57200', 2.5 / 3.5]].forEach(([suffix, color, k]) => {
             const marker = el('marker', {
                 id: `${uid}-${suffix}`,
-                markerWidth: 9, markerHeight: 9, refX: 8, refY: 3.5, orient: 'auto'
+                markerWidth: 9 * k, markerHeight: 9 * k, refX: 8 * k, refY: 3.5 * k, orient: 'auto'
             });
-            marker.appendChild(el('polygon', { points: '0 0, 9 3.5, 0 7', fill: color }));
+            marker.appendChild(el('polygon', { points: `0 0, ${9 * k} ${3.5 * k}, 0 ${7 * k}`, fill: color }));
             defs.appendChild(marker);
         });
         svg.appendChild(defs);
@@ -88,7 +90,8 @@ const Dag = (() => {
                 class: `dag-edge${faded ? ' faded' : ''}${edge.dash ? ' ' + edge.dash : ''}`,
                 x1, y1, x2, y2
             });
-            if (!edge.noArrow) line.setAttribute('marker-end', `url(#${uid}-${faded ? 'f' : 'n'})`);
+            const markerColor = faded ? 'f' : (edge.dash === 'dotted' ? 'o' : 'n');
+            if (!edge.noArrow) line.setAttribute('marker-end', `url(#${uid}-${markerColor})`);
             svg.appendChild(line);
 
             const mx = (x1 + x2) / 2;
