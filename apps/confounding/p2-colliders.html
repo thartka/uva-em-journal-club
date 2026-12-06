@@ -61,18 +61,21 @@
             question: 'Keep only the matched residents. Residents with more research have...',
             choices: ['Higher board scores', 'Lower board scores', 'No relationship'],
             answer: 'Lower board scores',
-            explain: 'Neither causes the other. Matching on either one created the link.'
+            explain: 'Overall, more research goes with higher scores. Selecting on Matched flipped it.'
         };
 
-        // 300 applicants. The two traits are independent; a program matches
-        // anyone whose combined strength clears the bar.
+        // 300 applicants. The two traits are positively correlated (RHO);
+        // a program matches anyone whose combined strength clears the bar.
+        // Seed and bar chosen so all applicants show r = 0.43 and matched
+        // residents show r = -0.53.
         const N = 300;
-        const SEED = 6;
-        const BAR = 1.2;
+        const SEED = 2;
+        const RHO = 0.4;
+        const BAR = 1.5;
         const rand = Common.rng(SEED);
         const people = Array.from({ length: N }, () => {
             const x = Common.normal(rand);
-            const y = Common.normal(rand);
+            const y = RHO * x + Math.sqrt(1 - RHO * RHO) * Common.normal(rand);
             return { x, y, selected: x + y > BAR };
         });
 
@@ -91,7 +94,7 @@
 
         // ---- Scatter plot ----
         const NS = 'http://www.w3.org/2000/svg';
-        const W = 420, H = 330, L = 44, R = 14, T = 14, B = 44, LIM = 3.2;
+        const W = 420, H = 330, L = 44, R = 14, T = 14, B = 44, LIM = 3.8;
         const sx = v => L + ((v + LIM) / (2 * LIM)) * (W - L - R);
         const sy = v => H - B - ((v + LIM) / (2 * LIM)) * (H - T - B);
         const make = (name, attrs, text) => {

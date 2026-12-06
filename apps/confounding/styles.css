@@ -252,6 +252,21 @@ body {
 
 .dag-edge.faded { stroke: #b0b4bd; }
 
+.dag-edge.dotted {
+    stroke: #E57200;
+    stroke-width: 3.5;
+    stroke-dasharray: 0.1 8;
+    stroke-linecap: round;
+}
+
+.dag-edge.dashed { stroke-dasharray: 9 6; }
+
+.dag-card .dag-note {
+    margin-top: 4px;
+    font-weight: 700;
+    color: #E57200;
+}
+
 .dag-edge-label {
     font-size: 16px;
     font-weight: 700;

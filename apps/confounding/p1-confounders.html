@@ -27,11 +27,13 @@
                 <h3>Confounder</h3>
                 <div id="dag-confounder"></div>
                 <p>Affects both exposure and outcome</p>
+                <p class="dag-note">Can make a relationship look real when it isn&rsquo;t</p>
             </div>
             <div class="dag-card">
                 <h3>Mediator</h3>
                 <div id="dag-mediator"></div>
                 <p>On the path from exposure to outcome</p>
+                <p class="dag-note">Explains how the association happens</p>
             </div>
         </div>
 
@@ -47,21 +49,22 @@
     <script src="js/role-picker.js"></script>
     <script>
         Dag.render(document.getElementById('dag-confounder'), {
-            label: 'Confounder points to coffee and to survival; coffee points to survival',
+            label: 'Confounder points to coffee and to survival; a dotted line links coffee and survival',
             nodes: Dag.triangle({ label: 'Confounder' }, { label: 'Coffee' }, { label: 'Survival' }),
             edges: [
                 { from: 'top', to: 'exposure' },
                 { from: 'top', to: 'outcome' },
-                { from: 'exposure', to: 'outcome' }
+                { from: 'exposure', to: 'outcome', dash: 'dotted', noArrow: true }
             ]
         });
 
         Dag.render(document.getElementById('dag-mediator'), {
-            label: 'Coffee points to the mediator, which points to survival',
+            label: 'Coffee points to the mediator, which points to survival; a dashed arrow runs from coffee to survival',
             nodes: Dag.triangle({ label: 'Mediator' }, { label: 'Coffee' }, { label: 'Survival' }),
             edges: [
                 { from: 'exposure', to: 'top' },
-                { from: 'top', to: 'outcome' }
+                { from: 'top', to: 'outcome' },
+                { from: 'exposure', to: 'outcome', dash: 'dashed' }
             ]
         });
 

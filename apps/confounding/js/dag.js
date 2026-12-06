@@ -5,7 +5,8 @@
  *
  * Dag.render(container, spec)
  *   spec.nodes:    [{ id, label, sub, x, y, w, h, cls }]   cls: 'shaded' | 'highlight'
- *   spec.edges:    [{ from, to, cls, label, cross }]       cls: 'faded'
+ *   spec.edges:    [{ from, to, cls, label, cross, dash, noArrow }]
+ *                  cls: 'faded'; dash: 'dotted' | 'dashed'; noArrow: plain line, no arrowhead
  *   spec.spurious: [{ from, to, bend }]                    dashed curve, bend > 0 bows below a left-to-right link
  */
 
@@ -83,11 +84,12 @@ const Dag = (() => {
             const b = nodes[edge.to];
             const { x1, y1, x2, y2 } = endpoints(a, b, 4);
             const faded = edge.cls === 'faded';
-            svg.appendChild(el('line', {
-                class: `dag-edge${faded ? ' faded' : ''}`,
-                x1, y1, x2, y2,
-                'marker-end': `url(#${uid}-${faded ? 'f' : 'n'})`
-            }));
+            const line = el('line', {
+                class: `dag-edge${faded ? ' faded' : ''}${edge.dash ? ' ' + edge.dash : ''}`,
+                x1, y1, x2, y2
+            });
+            if (!edge.noArrow) line.setAttribute('marker-end', `url(#${uid}-${faded ? 'f' : 'n'})`);
+            svg.appendChild(line);
 
             const mx = (x1 + x2) / 2;
             const my = (y1 + y2) / 2;
