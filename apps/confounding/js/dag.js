@@ -129,7 +129,7 @@ const Dag = (() => {
     }
 
     /**
-     * The handout's triangle: one node on top, exposure bottom left, outcome bottom right.
+     * For a confounder or mediator: one node on top, exposure bottom left, outcome bottom right.
      * Returns node specs with ids 'top', 'exposure' and 'outcome'.
      */
     function triangle(top, exposure, outcome) {
@@ -140,5 +140,18 @@ const Dag = (() => {
         ];
     }
 
-    return { render, triangle };
+    /**
+     * For a collider, the triangle upside down: exposure top left, outcome top right,
+     * and the node they both point into underneath.
+     * Returns node specs with ids 'exposure', 'outcome' and 'bottom'.
+     */
+    function vee(bottom, exposure, outcome) {
+        return [
+            { id: 'exposure', x: 82, y: 37, w: 138, ...exposure },
+            { id: 'outcome', x: 318, y: 37, w: 138, ...outcome },
+            { id: 'bottom', x: 200, y: 173, w: 150, ...bottom }
+        ];
+    }
+
+    return { render, triangle, vee };
 })();

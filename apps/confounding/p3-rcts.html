@@ -64,8 +64,9 @@
             }
         };
 
-        const nodes = (top, rct, extra) => Dag.triangle(
-            { label: top, w: 150, h: 54, ...extra },
+        // A confounder or mediator sits above treatment and outcome; a collider sits below them
+        const nodes = (third, rct, extra) => (third === 'Collider' ? Dag.vee : Dag.triangle)(
+            { label: third, w: 150, h: 54, ...extra },
             { label: 'Treatment', sub: rct ? 'coin flip' : '', w: 140, h: 54 },
             { label: 'Outcome', w: 140, h: 54 }
         );
@@ -111,12 +112,12 @@
 
             Dag.render(document.getElementById('dag-x'), {
                 label: rct
-                    ? 'Treatment and outcome point into the collider; no one is selected on it'
-                    : 'Collider selected on, creating a false link between treatment and outcome',
+                    ? 'Treatment and outcome point down into the collider; no one is selected on it'
+                    : 'Collider, below treatment and outcome, selected on, creating a false link between them',
                 nodes: nodes('Collider', rct, rct ? {} : { sub: 'selected on', cls: 'shaded' }),
                 edges: [
-                    { from: 'exposure', to: 'top' },
-                    { from: 'outcome', to: 'top' },
+                    { from: 'exposure', to: 'bottom' },
+                    { from: 'outcome', to: 'bottom' },
                     ...(rct ? [] : [falseLink])
                 ]
             });

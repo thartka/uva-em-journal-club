@@ -192,8 +192,8 @@
 
         // ---- 1. The question: two boxes and a dotted "?" arrow ----
         document.getElementById('goal').textContent = EXAMPLE.goal;
-        const pair = Dag.triangle({ label: EXAMPLE.collider }, { label: EXAMPLE.x }, { label: EXAMPLE.y })
-            .filter(n => n.id !== 'top')
+        const pair = Dag.vee({ label: EXAMPLE.collider }, { label: EXAMPLE.x }, { label: EXAMPLE.y })
+            .filter(n => n.id !== 'bottom')
             .map(n => ({ ...n, y: 62 }));
         Dag.render(document.getElementById('dag-question'), {
             label: `A dotted arrow with a question mark from ${EXAMPLE.x} to ${EXAMPLE.y}`,
@@ -225,16 +225,16 @@
 
         // ---- 4. The collider ----
         Dag.render(document.getElementById('dag-collider'), {
-            label: `${EXAMPLE.x} and ${EXAMPLE.y} both point into ${EXAMPLE.collider}, which is selected on; a dotted arrow links them`,
+            label: `${EXAMPLE.x} and ${EXAMPLE.y} both point down into ${EXAMPLE.collider}, which is selected on; a dotted arrow links them`,
             height: 230,
-            nodes: Dag.triangle(
+            nodes: Dag.vee(
                 { label: EXAMPLE.collider, sub: 'selected on', cls: 'shaded' },
                 { label: EXAMPLE.x },
                 { label: EXAMPLE.y }
             ),
             edges: [
-                { from: 'exposure', to: 'top' },
-                { from: 'outcome', to: 'top' },
+                { from: 'exposure', to: 'bottom' },
+                { from: 'outcome', to: 'bottom' },
                 { from: 'exposure', to: 'outcome', dash: 'dotted' }
             ]
         });
