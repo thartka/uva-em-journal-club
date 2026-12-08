@@ -468,15 +468,19 @@ const Film = (() => {
     const ICONS = {
         play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>',
         pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
-        replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>'
+        replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>',
+        sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg>',
+        muted: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke-width="2" stroke-linecap="round"/></svg>'
     };
     const FADE = 0.8;      // seconds of cross-fade between acts
 
     /**
-     * cfg: { el: { stage, poster, caption, play, scrub, marks, clock, chapters, panel, note },
-     *        width, height, label, acts, onRender(time, end, ctx) }
-     * act: { title, dur, captions: [[from, text, tone]], notes: [{ from, to, text }],
-     *        gates: [{ id, t, caption, hold, build }], build(layer) -> { render(localTime, ctx) } }
+     * cfg: { el: { stage, poster, caption, play, scrub, marks, clock, chapters, panel, note, mute },
+     *        width, height, label, acts, voice, onRender(time, end, ctx) }
+     * act: { title, dur, captions: [[from, text, tone]], voice: [[from, text]], notes: [{ from, to, text }],
+     *        gates: [{ id, t, caption, say, hold, build }], build(layer) -> { render(localTime, ctx) } }
+     * "voice" is the narration, spoken by cfg.voice (FilmVoice): each line starts at its time and the
+     * film keeps step with it. An act without one has its captions read out. "say" is what is spoken at a stop.
      */
     function player(cfg) {
         const el = cfg.el;
@@ -496,6 +500,16 @@ const Film = (() => {
             (act.gates || []).forEach(g => gates.push(Object.assign({}, g, { t: act.start + g.t })));
         });
         const END = total;
+
+        // The narration. A line that runs longer than the time before the next one slows the film down,
+        // so the pictures keep step with the voice, and the film waits at the next line if it still has not finished.
+        const voice = cfg.voice && cfg.voice.supported ? cfg.voice : null;
+        acts.forEach(act => { act.lines = act.voice || act.captions.map(c => [c[0], c[1]]); });
+        const cues = [...new Set(acts.flatMap(act => act.lines.map(l => act.start + l[0])).concat(gates.map(g => g.t)))]
+            .sort((a, b) => a - b);
+        const SLOWEST = 0.6;    // the film never runs slower than this for the voice
+        let said = null;        // the line the voice last began
+        let pace = 1;           // how fast the film runs while that line is spoken
 
         let time = 0;
         let playing = false;
@@ -580,7 +594,40 @@ const Film = (() => {
             gates.forEach((g, i) => {
                 g.div.classList.toggle('hidden', !(lock === i || (lock === null && done[i] && time >= g.t && time < g.until)));
             });
+            narrate(lock, current, lt);
             if (cfg.onRender) cfg.onRender(time, END, ctx);
+        }
+
+        function narrate(lock, actIndex, lt) {
+            if (!voice || voice.muted) return;
+            if (!playing && lock === null) return;
+            let line = null;
+            if (lock === null) acts[actIndex].lines.forEach(l => { if (lt >= l[0]) line = l; });
+            const text = lock !== null ? (gates[lock].say || gates[lock].caption) : (line ? line[1] : '');
+            const key = lock !== null ? `stop ${lock}` : `${actIndex} ${line ? line[0] : ''}`;
+            if (!text || key === said) return;
+            said = key;
+            const next = cues.find(c => c > time + 1e-6);
+            const room = (next === undefined ? END : next) - time;
+            pace = Math.max(SLOWEST, Math.min(1, room / voice.length(text)));
+            voice.say(text);
+        }
+
+        function showMute() {
+            if (!el.mute) return;
+            const off = voice.muted;
+            el.mute.innerHTML = ICONS[off ? 'muted' : 'sound'];
+            el.mute.setAttribute('aria-pressed', off);
+            el.mute.setAttribute('aria-label', off ? 'Turn the voiceover on' : 'Mute the voiceover');
+            el.mute.title = off ? 'Voiceover off' : 'Voiceover on';
+        }
+
+        function toggleMute() {
+            if (!voice) return;
+            voice.setMuted(!voice.muted);
+            said = null;        // turned back on, it starts with the line on screen
+            showMute();
+            render();
         }
 
         function onLock() {
@@ -596,7 +643,12 @@ const Film = (() => {
             const dt = lastFrame === null ? 0 : Math.min(0.1, (now - lastFrame) / 1000);
             lastFrame = now;
             const g = firstOpen();
-            const target = time + dt;
+            const speaking = voice && voice.busy;
+            let target = time + dt * (speaking ? pace : 1);
+            if (speaking) {
+                const cue = cues.find(c => c > time + 1e-6);
+                if (cue !== undefined && target >= cue) target = Math.max(time, cue - 0.001);
+            }
             if (g !== -1 && target >= gates[g].t) {
                 time = gates[g].t;
                 onLock();
@@ -613,6 +665,7 @@ const Film = (() => {
         function play() {
             if (playing) return;
             playing = true;
+            if (voice) voice.resume();
             lastFrame = null;
             requestAnimationFrame(frame);
             render();
@@ -620,6 +673,8 @@ const Film = (() => {
 
         function pause() {
             playing = false;
+            // A recorded line picks up where it stopped. A line from the built-in voice starts again on play.
+            if (voice && voice.busy && !voice.pause()) { voice.stop(); said = null; }
             render();
         }
 
@@ -632,6 +687,8 @@ const Film = (() => {
         }
 
         function restart() {
+            if (voice) voice.stop();
+            said = null;
             time = 0;
             done.fill(false);
             Object.keys(results).forEach(k => { delete results[k]; });
@@ -647,6 +704,7 @@ const Film = (() => {
         }
 
         function seek(target) {
+            if (voice) { voice.stop(); said = null; }
             const g = firstOpen();
             if (g !== -1 && target >= gates[g].t) target = gates[g].t;
             time = Math.max(0, Math.min(END, target));
@@ -663,6 +721,7 @@ const Film = (() => {
         function finish(i, result) {
             results[gates[i].id] = result;
             done[i] = true;
+            if (voice) voice.stop();
             el.stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             play();
         }
@@ -675,7 +734,12 @@ const Film = (() => {
             if (e.key === ' ') { e.preventDefault(); toggle(); }
             if (e.key === 'ArrowRight') seek(time + 2);
             if (e.key === 'ArrowLeft') seek(time - 2);
+            if (e.key === 'm' || e.key === 'M') toggleMute();
         });
+        if (el.mute) {
+            if (voice) { el.mute.addEventListener('click', toggleMute); showMute(); }
+            else el.mute.remove();      // this browser cannot speak
+        }
 
         render();
         return {

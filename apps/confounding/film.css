@@ -111,6 +111,24 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* The voiceover switch: quieter than the play button */
+.player-mute {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.player-mute:hover { background: #dfe2e8; }
+.player-mute svg { width: 24px; height: 24px; fill: #232D4B; stroke: #232D4B; }
+.player-mute[aria-pressed="true"] svg { fill: #8a8f9c; stroke: #8a8f9c; }
+
 /* Side column: chapters, then whatever the film is asking for */
 .chapter-list { display: none; list-style: none; margin: 0 0 14px; }
 

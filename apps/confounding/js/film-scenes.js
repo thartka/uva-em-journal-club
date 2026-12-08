@@ -28,10 +28,22 @@ const FilmScenes = (() => {
     // =====================================================================
     function coffeeAct() {
         const ITEMS = [
-            { label: 'Socioeconomic status', role: 'Confounder', why: 'linked to coffee and to survival' },
-            { label: 'Less inflammation', role: 'Mediator', why: 'one way coffee could help' },
-            { label: 'Age', role: 'Confounder', why: 'linked to coffee and to survival' },
-            { label: 'Better insulin sensitivity', role: 'Mediator', why: 'one way coffee could help' }
+            {
+                label: 'Socioeconomic status', role: 'Confounder', why: 'linked to coffee and to survival',
+                say: 'A confounder. Socioeconomic status is linked to how much coffee people drink, and to how long they live.'
+            },
+            {
+                label: 'Less inflammation', role: 'Mediator', why: 'one way coffee could help',
+                say: 'A mediator. Lowering inflammation is one of the ways coffee itself might help people live longer.'
+            },
+            {
+                label: 'Age', role: 'Confounder', why: 'linked to coffee and to survival',
+                say: 'A confounder again. Coffee drinking peaks in early and middle adulthood, which is also when people tend to be healthiest.'
+            },
+            {
+                label: 'Better insulin sensitivity', role: 'Mediator', why: 'one way coffee could help',
+                say: 'Another mediator. Better insulin sensitivity is one more way coffee could do its work.'
+            }
         ];
         const FIRST = 27.5, STEP = 7, ASK = 1.5;      // each item: card, question, answer drawn
         const roleEdges = (role, at) => (role === 'Confounder'
@@ -48,12 +60,21 @@ const FilmScenes = (() => {
             [22.5, 'It explains how the link happens.'],
             [26.6, 'Your turn.']
         ];
+        // What the narrator says, and when. The film slows a little wherever a line needs more time.
+        const voice = [
+            [0, 'Study after study finds that people who drink coffee live longer. But why? Maybe coffee really does protect them. Or maybe coffee drinkers are different in some other way.'],
+            [12, 'A confounder is something that affects both the coffee and the survival. It can make a link look real when it isn’t.'],
+            [19.3, 'A mediator is different. It sits on the path from coffee to survival, and it explains how the effect happens.'],
+            [26.6, 'Your turn. Here are four things to sort.']
+        ];
         const gates = [];
         ITEMS.forEach((item, i) => {
             const from = FIRST + STEP * i;
             captions.push([from, `${item.label}?`], [from + ASK, `${item.role}: ${item.why}.`]);
+            voice.push([from + ASK, item.say]);
             gates.push({
                 id: `tag${i}`, t: from + ASK, hold: STEP - ASK - 0.4, caption: 'Confounder or mediator?',
+                say: `${item.label}. Is it a confounder, or a mediator?`,
                 build: Film.choiceGate({
                     question: item.label,
                     options: ['Confounder', 'Mediator'],
@@ -158,7 +179,7 @@ const FilmScenes = (() => {
             return { render };
         }
 
-        return { title: 'Confounders and mediators', dur: FIRST + STEP * ITEMS.length, captions, gates, build };
+        return { title: 'Confounders and mediators', dur: FIRST + STEP * ITEMS.length, captions, voice, gates, build };
     }
 
     // =====================================================================
@@ -260,9 +281,9 @@ const FilmScenes = (() => {
         }
 
         const gates = [
-            { id: 'all', t: ASK_ALL, hold: 6.5, caption: 'Your turn. What do you see?', build: ask(EX.askAll, EX.answerAll, EX.explainAll) },
-            { id: 'matched', t: ASK_SEL, hold: 6.5, caption: 'Now look only at the orange dots.', build: ask(EX.askSelected, EX.answerSelected, EX.explainSelected) },
-            { id: 'slider', t: EXPLORE, caption: 'Slide to change how many match. Watch r.', build: buildSlider }
+            { id: 'all', t: ASK_ALL, hold: 6.5, caption: 'Your turn. What do you see?', say: 'Your turn. Looking at everyone, what is the relationship?', build: ask(EX.askAll, EX.answerAll, EX.explainAll) },
+            { id: 'matched', t: ASK_SEL, hold: 6.5, caption: 'Now look only at the orange dots.', say: 'Now look only at the orange dots, the ones who matched. What is the relationship now?', build: ask(EX.askSelected, EX.answerSelected, EX.explainSelected) },
+            { id: 'slider', t: EXPLORE, caption: 'Slide to change how many match. Watch r.', say: 'Try it yourself. Slide to change how many applicants match, and watch the correlation.', build: buildSlider }
         ];
 
         const captions = [
@@ -277,6 +298,15 @@ const FilmScenes = (() => {
             [EXPLORE, 'Matching depends on both.'],
             [40.7, 'Select on it, and the two become linked.'],
             [44, 'A collider. This is Berkson’s paradox.']
+        ];
+        const voice = [
+            [0, 'Now for a different trap. Think about residency applicants. Are board scores and research related?'],
+            [7, `Here are ${N} applicants. Each dot is one person, placed by their board score and their research.`],
+            [ASK_ALL, 'Across everyone, it’s positive. People with more research tend to have higher board scores too.'],
+            [21.5, 'But programs don’t take everyone. They mostly match the strongest applicants, shown here in orange.'],
+            [ASK_SEL, 'Now it runs the other way. Same data, opposite answer. To match with a lower board score, you needed more research.'],
+            [EXPLORE, 'Matching depends on both board scores and research.'],
+            [40.7, 'So a study that looks only at people who matched finds a link that the selection created. That shared effect is a collider, and this is Berkson’s paradox.']
         ];
 
         function build(layer) {
@@ -471,7 +501,7 @@ const FilmScenes = (() => {
         }
 
         return {
-            title: 'Colliders', dur: 50, captions, gates, build,
+            title: 'Colliders', dur: 50, captions, voice, gates, build,
             notes: [{ from: 44.5, to: 51, text: EX.rule }]
         };
     }
@@ -508,9 +538,21 @@ const FilmScenes = (() => {
             [T0 + 32, 'Left alone. The trial measures the whole effect.', 'good'],
             [T0 + 38, 'Analyze everyone randomized (intention to treat).', 'good']
         ];
+        const voice = [
+            [0, 'So how do we get a fair comparison? In a randomized trial, a coin flip decides who gets the treatment. Not the doctor, not the patient. Just chance.'],
+            [BALANCE, 'With enough people, the two groups end up alike, even on things nobody thought to measure.'],
+            [T0, 'In observational data, three things can go wrong.'],
+            [T0 + 3.5, 'First, a confounder you didn’t adjust for, or never measured, creates a false link.'],
+            [T0 + 10, 'Second, adjust for a mediator, and the real effect disappears.'],
+            [T0 + 16.5, 'Third, select on a collider, and you create a link that isn’t there.'],
+            [FLIP_GATE, 'Now chance decides the treatment.'],
+            [T0 + 26, 'Nothing else can influence who gets treated, so the confounder’s arrow is cut. The groups are balanced, measured or not.'],
+            [T0 + 32, 'The mediator is left alone, so the trial measures the whole effect of the treatment.'],
+            [T0 + 38, 'And the collider? Analyze everyone who was randomized, whatever happened to them later. That’s intention to treat.']
+        ];
 
         const gates = [{
-            id: 'flip', t: FLIP_GATE, hold: 3, caption: 'Your turn. Randomize.',
+            id: 'flip', t: FLIP_GATE, hold: 3, caption: 'Your turn. Randomize.', say: 'Your turn. Flip the coin, and fix all three at once.',
             build: Film.buttonGate({ question: 'Fix all three at once.', label: 'Flip the coin' })
         }];
 
@@ -674,7 +716,7 @@ const FilmScenes = (() => {
             return { render };
         }
 
-        return { title: 'Why RCTs work', dur: T0 + 45, captions, gates, build };
+        return { title: 'Why RCTs work', dur: T0 + 45, captions, voice, gates, build };
     }
 
     // =====================================================================
@@ -697,6 +739,13 @@ const FilmScenes = (() => {
             [T_ALL, 'A fair comparison found the cure.'],
             [T_COIN, 'Add a coin flip: the randomized trial.'],
             [T_GOLD, 'The gold standard.', 'good']
+        ];
+        const voice = [
+            [0, 'So where did the fair trial begin? In seventeen forty-seven, aboard HMS Salisbury, with scurvy spreading through the crew.'],
+            [T_LIND, 'The ship’s surgeon, James Lind, chose twelve sick sailors and split them into six pairs. Each pair got a different treatment.'],
+            [T_SAME, 'Everything else stayed the same. Same ship, same food.'],
+            [T_DAYS, 'Six days later, only the pair given oranges and lemons had recovered. A fair comparison had found the cure.'],
+            [T_COIN, 'Lind chose who got what. Let a coin flip make that choice, and you have the randomized trial: the gold standard.']
         ];
 
         const ICONS = [
@@ -903,7 +952,7 @@ const FilmScenes = (() => {
             return { render };
         }
 
-        return { title: 'Where it began', dur: T_GOLD + 7.5, captions, build };
+        return { title: 'Where it began', dur: T_GOLD + 7.5, captions, voice, build };
     }
 
     // =====================================================================
@@ -924,10 +973,20 @@ const FilmScenes = (() => {
             [ASK[2], 'Selecting after randomization creates bias.'],
             [WRAP, 'Your score.']
         ];
+        const voice = [
+            [0, 'Three questions to finish. Question one.'],
+            [ASK[0], 'Gut bacteria sit on the path from coffee to survival, so they’re a mediator.'],
+            [13, 'Question two.'],
+            [ASK[1], 'Adjustment only handles what was measured. Randomization balances everything, even what nobody measured.'],
+            [24, 'Last question.'],
+            [ASK[2], 'Looking only at patients still in the hospital is selecting after randomization, and that brings the bias back.'],
+            [WRAP, 'And here’s your score.']
+        ];
 
         const gates = QUESTIONS.map((q, i) => ({
             id: q.id, t: ASK[i], hold: i === QUESTIONS.length - 1 ? WRAP - ASK[i] : 100,
             caption: `Question ${i + 1}. Choose an answer.`,
+            say: q.prompt,
             build: Film.choiceGate({
                 question: q.prompt,
                 stacked: true,
@@ -991,7 +1050,7 @@ const FilmScenes = (() => {
             return { render };
         }
 
-        return { title: 'Quiz', dur: 40, captions, gates, build };
+        return { title: 'Quiz', dur: 40, captions, voice, gates, build };
     }
 
     // =====================================================================
@@ -1157,7 +1216,7 @@ const FilmScenes = (() => {
             return { render };
         }
 
-        return { title: 'Finale', dur: 6.8, captions: [[0, '']], build };
+        return { title: 'Finale', dur: 6.8, captions: [[0, '']], voice: [], build };
     }
 
     return { width: W, height: H, acts: () => [coffeeAct(), colliderAct(), rctAct(), originAct(), quizAct(), finaleAct()] };

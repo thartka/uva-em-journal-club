@@ -29,6 +29,7 @@
                         <div id="marks" class="player-marks" aria-hidden="true"></div>
                     </div>
                     <span id="clock" class="player-time"></span>
+                    <button id="mute" class="player-mute" type="button" aria-label="Mute the voiceover"></button>
                 </div>
             </div>
 
@@ -51,6 +52,8 @@
 
     <script src="js/common.js"></script>
     <script src="js/quiz.js"></script>
+    <script src="audio/clips.js"></script>
+    <script src="js/film-voice.js"></script>
     <script src="js/film-kit.js"></script>
     <script src="js/film-art.js"></script>
     <script src="js/film-scenes.js"></script>
@@ -59,13 +62,14 @@
         const film = Film.player({
             el: {
                 stage: el('stage'), poster: el('poster'), caption: el('caption'), play: el('play'),
-                scrub: el('scrub'), marks: el('marks'), clock: el('clock'),
+                scrub: el('scrub'), marks: el('marks'), clock: el('clock'), mute: el('mute'),
                 chapters: el('chapters'), panel: el('panel'), note: el('note')
             },
             width: FilmScenes.width,
             height: FilmScenes.height,
             label: 'Animated lesson on confounders, mediators, colliders and randomized trials',
             acts: FilmScenes.acts(),
+            voice: FilmVoice,
             // The take-home messages arrive as the finale settles
             onRender: (time, end) => el('take-home').classList.toggle('hidden', time < end - 0.8)
         });
