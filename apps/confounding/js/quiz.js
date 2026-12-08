@@ -10,7 +10,7 @@ const Quiz = (() => {
     const QUESTIONS = [
         {
             id: 'q1',
-            prompt: 'Coffee lowers inflammation, and lower inflammation lengthens life. In a study of coffee and survival, inflammation is a:',
+            prompt: 'Coffee lowers the risk of stroke, and fewer strokes lengthen life. In a study of coffee and survival, stroke is a:',
             options: [
                 { key: 'A', text: 'Confounder' },
                 { key: 'B', text: 'Collider' },
@@ -19,10 +19,10 @@ const Quiz = (() => {
             ],
             correct: 'C',
             explanations: {
-                A: 'A confounder affects both coffee and survival. Here coffee changes inflammation, so inflammation is on the path.',
-                B: 'A collider is caused by both exposure and outcome. Here inflammation sits between them.',
-                C: 'Correct. Inflammation is on the path from coffee to survival: it is how coffee works.',
-                D: 'The outcome is survival. Inflammation is a step on the way there.'
+                A: 'A confounder affects both coffee and survival. Here coffee changes the risk of stroke, so stroke is on the path.',
+                B: 'A collider is caused by both exposure and outcome. Here stroke sits between them.',
+                C: 'Correct. Stroke is on the path from coffee to survival: preventing it is one way coffee helps.',
+                D: 'The outcome is survival. Stroke is a step on the way there.'
             }
         },
         {
@@ -39,7 +39,7 @@ const Quiz = (() => {
                 A: 'Randomization makes the comparison fair, not the effect bigger.',
                 B: 'Mediators stay in place in a trial. The treatment still works through them.',
                 C: 'Randomization does not reduce the sample size a trial needs.',
-                D: 'Correct. A coin flip cannot depend on any patient trait, measured or not. Adjustment only handles what was measured.'
+                D: 'Correct. Randomization cannot depend on any patient trait, measured or not. Adjustment only handles what was measured.'
             }
         },
         {
@@ -48,7 +48,7 @@ const Quiz = (() => {
             options: [
                 { key: 'A', text: 'Being in the hospital on day 3 is a confounder that belongs in the model' },
                 { key: 'B', text: 'Selecting patients after randomization can create bias' },
-                { key: 'C', text: 'The coin flip did not balance the groups at enrollment' },
+                { key: 'C', text: 'The randomization did not balance the groups at enrollment' },
                 { key: 'D', text: 'The trial needed a longer follow-up period' }
             ],
             correct: 'B',
