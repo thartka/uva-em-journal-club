@@ -10,7 +10,7 @@ const Quiz = (() => {
     const QUESTIONS = [
         {
             id: 'q1',
-            prompt: 'Coffee changes gut bacteria, and healthier gut bacteria lengthen life. In a study of coffee and survival, the change in gut bacteria is a:',
+            prompt: 'Coffee positively changes gut bacteria, and healthier gut bacteria lengthen life. In a study of coffee and survival, the change in gut bacteria is a:',
             options: [
                 { key: 'A', text: 'Confounder' },
                 { key: 'B', text: 'Collider' },
