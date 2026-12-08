@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randomized Control Trials (film)</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="film.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>Randomized Control Trials</h1>
+            <a href="../../didactics.html" class="back-link">&larr; Back to Didactics</a>
+        </header>
+
+        <div class="player-layout">
+            <div class="player">
+                <div id="stage" class="player-stage">
+                    <button id="poster" class="player-poster" type="button" aria-label="Play">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>
+                    </button>
+                </div>
+                <p id="caption" class="player-caption" aria-live="polite"></p>
+                <div class="player-controls">
+                    <button id="play" class="player-btn" type="button" aria-label="Play"></button>
+                    <div class="player-track">
+                        <input id="scrub" type="range" min="0" max="100" step="0.05" value="0" aria-label="Position in the film">
+                        <div id="marks" class="player-marks" aria-hidden="true"></div>
+                    </div>
+                    <span id="clock" class="player-time"></span>
+                </div>
+            </div>
+
+            <div class="player-side">
+                <ol id="chapters" class="chapter-list"></ol>
+                <div id="panel" class="player-panel">
+                    <p id="note" class="rule hidden"></p>
+                    <div id="take-home" class="teaching-box take-home hidden">
+                        <p><strong>Take-home messages</strong></p>
+                        <ul>
+                            <li><strong>Confounders</strong> distort the result. <strong>Mediators</strong> are how the exposure works.</li>
+                            <li><strong>Colliders</strong> create false links when a study selects on them or adjusts for them.</li>
+                            <li><strong>RCTs</strong> balance confounders, measured or not. Analyze everyone randomized.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/film-kit.js"></script>
+    <script src="js/film-art.js"></script>
+    <script src="js/film-scenes.js"></script>
+    <script>
+        const el = id => document.getElementById(id);
+        const film = Film.player({
+            el: {
+                stage: el('stage'), poster: el('poster'), caption: el('caption'), play: el('play'),
+                scrub: el('scrub'), marks: el('marks'), clock: el('clock'),
+                chapters: el('chapters'), panel: el('panel'), note: el('note')
+            },
+            width: FilmScenes.width,
+            height: FilmScenes.height,
+            label: 'Animated lesson on confounders, mediators, colliders and randomized trials',
+            acts: FilmScenes.acts(),
+            // The take-home messages arrive as the finale settles
+            onRender: (time, end) => el('take-home').classList.toggle('hidden', time < end - 0.8)
+        });
+    </script>
+</body>
+</html>
