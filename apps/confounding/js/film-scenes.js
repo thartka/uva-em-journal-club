@@ -30,7 +30,7 @@ const FilmScenes = (() => {
         const ITEMS = [
             { label: 'Socioeconomic status', role: 'Confounder', why: 'linked to coffee and to survival' },
             { label: 'Less inflammation', role: 'Mediator', why: 'one way coffee could help' },
-            { label: 'Physical activity', role: 'Confounder', why: 'linked to coffee and to survival' },
+            { label: 'Age', role: 'Confounder', why: 'linked to coffee and to survival' },
             { label: 'Better insulin sensitivity', role: 'Mediator', why: 'one way coffee could help' }
         ];
         const FIRST = 27.5, STEP = 7, ASK = 1.5;      // each item: card, question, answer drawn
@@ -917,7 +917,7 @@ const FilmScenes = (() => {
         const captions = [
             [0, 'Three questions to finish.'],
             [2.5, 'Question 1'],
-            [ASK[0], 'Stroke is on the path: a mediator.'],
+            [ASK[0], 'Gut bacteria are on the path: a mediator.'],
             [13, 'Question 2'],
             [ASK[1], 'A coin flip balances even what nobody measured.'],
             [24, 'Question 3'],
@@ -947,7 +947,7 @@ const FilmScenes = (() => {
             const treatment = Film.node(layer, 'Treatment', { w: P.x.w, h: P.x.h, sub: 'coin flip' });
             const outcome = Film.node(layer, 'Outcome', { w: P.y.w, h: P.y.h });
             const slides = [
-                { from: 2.5, to: 13, third: { label: 'Stroke', sub: 'mediator', revealAt: 2.8 },
+                { from: 2.5, to: 13, third: { label: 'Gut bacteria', sub: 'mediator', revealAt: 2.8 },
                     edges: [{ a: 'x', b: 'c', at: 2.8 }, { a: 'c', b: 'y', at: 3.4 }] },
                 { from: 13, to: 24, third: { label: 'Confounder', sub: 'unmeasured' },
                     edges: [{ a: 'c', b: 'x', at: 0.7, fadeAt: 4.7, cross: 4.7 }, { a: 'c', b: 'y', at: 1.1 }, { a: 'x', b: 'y', at: 5.3 }] },
